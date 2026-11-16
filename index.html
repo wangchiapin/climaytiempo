@@ -211,8 +211,8 @@ function pyToZy(syl){
 }
 
 /* ---------- 簡體對照（只用到的字）---------- */
-const S2_FROM = '氣颱風雲陰霧溫熱涼悶這個點記帶傘會撐圍鏡陽曬長褲還沒選腳濕壞請報機質門來麼聞親訊媽學開遊戲設語純關級數題對錯試結儲暱稱連暫時無載讀歡準備簡體顯靜聲練習續錄總說話讓過與為們兩從圖號見覺買賣進現幫場週較參種聽裡變閉頁預類換';
-const S2_TO   = '气台风云阴雾温热凉闷这个点记带伞会撑围镜阳晒长裤还没选脚湿坏请报机质门来么闻亲讯妈学开游戏设语纯关级数题对错试结储昵称连暂时无载读欢准备简体显静声练习续录总说话让过与为们两从图号见觉买卖进现帮场周较参种听里变闭页预类换';
+const S2_FROM = '氣颱風雲陰霧溫熱涼悶這個點記帶傘會撐圍鏡陽曬長褲還沒選腳濕壞請報機質門來麼聞親訊媽學開遊戲設語純關級數題對錯試結儲暱稱連暫時無載讀歡準備簡體顯靜聲練習續錄總說話讓過與為們兩從圖號見覺買賣進現幫場週較參種聽裡變閉頁預類換績複製敗';
+const S2_TO   = '气台风云阴雾温热凉闷这个点记带伞会撑围镜阳晒长裤还没选脚湿坏请报机质门来么闻亲讯妈学开游戏设语纯关级数题对错试结储昵称连暂时无载读欢准备简体显静声练习续录总说话让过与为们两从图号见觉买卖进现帮场周较参种听里变闭页预类换绩复制败';
 const S2 = {}; for(let i = 0; i < S2_FROM.length; i++) S2[S2_FROM[i]] = S2_TO[i];
 
 /* ---------- 句子零件 ---------- */
@@ -606,7 +606,8 @@ const UI = {
   go:['出門！','¡Salir!','Go out!'], retry:['再試一次','Intentar otra vez','Try again'], next:['下一題','Siguiente','Next'], finish:['看結果','Ver resultado','See result'],
   q:['第','Pregunta','Question'],
   tTop:['上衣','Arriba','Tops'], tOuter:['外套類','Abrigos','Outerwear'], tBottom:['下身','Abajo','Bottoms'], tShoes:['鞋子','Calzado','Shoes'], tAcc:['配件','Accesorios','Accessories'],
-  done:['完成了！','¡Terminado!','Done!'], score:['分數','Puntos','Score'], again2:['再玩一次','Jugar otra vez','Play again'], home:['回首頁','Inicio','Home'],
+  done:['完成了！','¡Terminado!','Done!'], score:['分數','Puntos','Score'], again2:['再玩一次','Jugar otra vez','Play again'],
+  share:['分享成績','Compartir resultado','Share result'], shareCopied:['已複製','Copiado','Copied'], shareFail:['複製失敗','No se pudo copiar','Copy failed'], home:['回首頁','Inicio','Home'],
   loading:['讀取中…','Cargando…','Loading…'],
   close:['關閉','Cerrar','Close'], sScript:['字形','Caracteres','Characters'], sLang:['說明語言','Idioma de ayuda','Help language'], sPhon:['拼音／注音','Pinyin / Zhuyin','Pinyin / Zhuyin'], sRate:['語速','Velocidad de voz','Voice speed'],
   trad:['繁體','Tradicional','Traditional'], simp:['簡體','Simplificado','Simplified'], es:['西文','Español','Spanish'], en:['英文','English','English'], zhOnly:['純中文','Solo chino','Chinese only'],
@@ -1037,13 +1038,63 @@ function onGo(){
   renderSay(); renderStage(); renderTabs(); renderGrid(); renderActions();
 }
 
+/* =========================================================
+   分享成績（統一規則見 game-kit parts/share.js：外框空心、0 分不顯示；
+   結算畫面只有「再玩一次」一顆主要按鈕，分享鈕放在它的正上方）
+   ※ 這個遊戲沒有接遊玩紀錄（HGPlays），所以分享連結帶 ?ref=share 但不會有「從分享進來」的紀錄
+   ========================================================= */
+/* SHARE-BEGIN（HGShare：來自 game-kit parts/share.js） */
+const HGShare = (() => {
+  async function copyText(s) {
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(s); return true; } } catch (e) {}
+    try {
+      const ta = document.createElement('textarea'); ta.value = s; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      const r = document.execCommand('copy'); ta.remove(); return !!r;
+    } catch (e) { return false; }
+  }
+  async function send({ title, text, url }) {
+    if (navigator.share) {
+      try { await navigator.share({ title, text, url }); return 'shared'; }
+      catch (e) { if (e && e.name === 'AbortError') return 'aborted'; }   // 其他錯誤改走複製
+    }
+    return (await copyText(text + '\n' + url)) ? 'copied' : 'failed';
+  }
+  return { copyText, send };
+})();
+/* SHARE-END */
+const SHARE_URL = 'https://wangchiapin.github.io/climaytiempo/?ref=share';   // 公開頁＋分享記號
+const SHARE_MSG = {
+  tw: (p, n, lv) => (p || '我') + '在「今天穿什麼？」第 ' + lv + ' 關拿了 ' + n + ' 分！你也來試試',
+  es: (p, n, lv) => (p ? p + ' consiguió' : '¡Conseguí') + ' ' + n + ' puntos en el nivel ' + lv + ' de «¿Qué me pongo hoy?»' + (p ? '' : '!') + ' Inténtalo tú también',
+  en: (p, n, lv) => (p ? p + ' scored' : 'I scored') + ' ' + n + ' points on level ' + lv + ' of "¿Qué me pongo hoy?"! Try it too'
+};
+let shareBusy = false, shareTimer = 0;
+async function doShare(total){
+  if(shareBusy || !(total > 0)) return;
+  shareBusy = true;
+  try{
+    const p = String(G.name || '').trim();
+    const text = Settings.lang === 'es' ? SHARE_MSG.es(p, total, G.level) : Settings.lang === 'en' ? SHARE_MSG.en(p, total, G.level) : conv(SHARE_MSG.tw(p, total, G.level));
+    const r = await HGShare.send({ title: conv('今天穿什麼？') + ' · ¿Qué me pongo hoy?', text, url: SHARE_URL });
+    if(r === 'copied' || r === 'failed'){
+      const b = $('bShare'); if(b) b.innerHTML = ui(r === 'copied' ? 'shareCopied' : 'shareFail');
+      clearTimeout(shareTimer);
+      shareTimer = setTimeout(() => { shareTimer = 0; const c = $('bShare'); if(c) c.innerHTML = ui('share'); }, 2200);
+    }
+  } finally { shareBusy = false; }
+}
+
 /* ---------- 結束 ---------- */
 function endGame(){
   const total = G.score * G.level;
   const best = +(lsGet('hg.weather.best') || 0); if(total > best) lsSet('hg.weather.best', String(total));
   $('sEnd').innerHTML = '<div class="card" style="margin-top:14px;text-align:center"><h1 style="margin-top:0">' + ui('done') + '</h1><div style="color:var(--ink2)">' + esc(conv('第' + ['一', '二', '三'][G.level - 1] + '關')) + ' · ' + G.score + ' / ' + (ROUNDS * 10) + '</div><div class="big">' + total + '</div><div>' + ui('score') + '</div>'
     + '<div id="saveNote" style="margin:10px 0;color:var(--ink2);min-height:1.4em">' + esc(uiTxt('loading')) + '</div>'
+    + (total > 0 ? '<div class="row" style="margin-bottom:8px"><button class="btn" id="bShare" style="flex:1;border-width:2px;background:#fff">' + ui('share') + '</button></div>' : '')
     + '<div class="row"><button class="btn main" id="bAgain" style="flex:1">' + ui('again2') + '</button></div><div class="links"><button class="btn ghost" id="bH2">⌂ ' + ui('home', {notr: true}) + '</button></div></div>';
+  if($('bShare')) $('bShare').onclick = () => doShare(total);
   $('bAgain').onclick = startGame; $('bH2').onclick = () => { renderStart(); go('sStart'); };
   go('sEnd');
   const n = $('saveNote'); if(n) n.textContent = uiTxt('bestLbl') + ' ' + Math.max(total, best);
