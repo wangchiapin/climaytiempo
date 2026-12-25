@@ -248,8 +248,8 @@ function pyToZy(syl){
 }
 
 /* ---------- 簡體對照（只用到的字）---------- */
-const S2_FROM = '氣颱風雲陰霧溫熱涼悶這個點記帶傘會撐圍鏡陽曬長褲還沒選腳濕壞請報機質門來麼聞親訊媽學開遊戲設語純關級數題對錯試結儲暱稱連暫時無載讀歡準備簡體顯靜聲練習續錄總說話讓過與為們兩從圖號見覺買賣進現幫場週較參種聽裡變閉頁預類換績複製敗';
-const S2_TO   = '气台风云阴雾温热凉闷这个点记带伞会撑围镜阳晒长裤还没选脚湿坏请报机质门来么闻亲讯妈学开游戏设语纯关级数题对错试结储昵称连暂时无载读欢准备简体显静声练习续录总说话让过与为们两从图号见觉买卖进现帮场周较参种听里变闭页预类换绩复制败';
+const S2_FROM = '氣颱風雲陰霧溫熱涼悶這個點記帶傘會撐圍鏡陽曬長褲還沒選腳濕壞請報機質門來麼聞親訊媽學開遊戲設語純關級數題對錯試結儲暱稱連暫時無載讀歡準備簡體顯靜聲練習續錄總說話讓過與為們兩從圖號見覺買賣進現幫場週較參種聽裡變閉頁預類換績複製敗東';
+const S2_TO   = '气台风云阴雾温热凉闷这个点记带伞会撑围镜阳晒长裤还没选脚湿坏请报机质门来么闻亲讯妈学开游戏设语纯关级数题对错试结储昵称连暂时无载读欢准备简体显静声练习续录总说话让过与为们两从图号见觉买卖进现帮场周较参种听里变闭页预类换绩复制败东';
 const S2 = {}; for(let i = 0; i < S2_FROM.length; i++) S2[S2_FROM[i]] = S2_TO[i];
 
 /* ---------- 句子零件 ---------- */
@@ -324,7 +324,7 @@ const SKY_NOW = {
   cloudy: T('多雲', 'duo1 yun2', 'está nublado', 'it is cloudy'),
   overcast: T('陰天', 'yin1 tian1', 'está cubierto', 'it is overcast'),
   rainy: T('下雨', 'xia4 yu3', 'llueve', 'it is raining'),
-  typhoon: T('颱風來了', 'tai2 feng1 lai2 le5', 'llega un tifón', 'a typhoon is coming')
+  typhoon: T('颱風快來了', 'tai2 feng1 kuai4 lai2 le5', 'se acerca un tifón', 'a typhoon is coming')
 };
 const SKY_FUT = {
   sunny: T('晴天', 'qing2 tian1', 'estará soleado', 'it will be sunny'),
@@ -382,14 +382,16 @@ function check(o, scn){
   const outerW = o.outer ? ITEMS[o.outer].w : 0;
   const extra = (has('scarf') ? 1 : 0) + (has('gloves') ? 1 : 0);
   const W = ITEMS[o.top].w + outerW + ITEMS[o.bottom].w + extra;
-  const Wmin = a.minT <= 10 ? 7 : a.minT <= 15 ? 5 : a.minT <= 18 ? 4 : a.minT <= 21 ? 3 : 0;
-  const Wmax = a.maxT >= 28 ? (a.multi ? 3 : 2) : a.maxT >= 23 ? 4 : 99;
-  const Whot = a.multi ? W - outerW - extra : W;
+  const Wmin = a.minT <= 10 ? 7 : a.minT <= 15 ? 5 : a.minT <= 18 ? 3 : a.minT <= 21 ? 1 : 0;   // 19～21 度穿短袖短褲可以，只提醒有點涼
+  const Wmax = a.maxT >= 28 ? (a.minT < 22 ? 3 : 2) : a.maxT >= 23 ? 4 : 99;
+  const heat = ITEMS[o.top].w + Math.min(1, ITEMS[o.bottom].w);   // 長褲夏天也常穿，不算太熱（只提醒）
+  const Whot = a.multi ? heat : heat + outerW + extra;
   if(W < Wmin) P.push('cold');
-  if(Whot > Wmax) P.push('hot');
+  if(Whot > Wmax || (o.outer === 'jacket' && a.minT >= 28)) P.push('hot');
+  if(a.minT <= 15 && o.top === 'tank') P.push('noTank');
+  if(a.minT <= 10 && o.outer !== 'jacket' && o.outer !== 'coat') P.push('needOuter');
   if(a.minT <= 15 && o.bottom !== 'pants') P.push('legsCold');
-  else if(a.minT <= 21 && o.bottom === 'shorts') P.push('legsCold');
-  if(!a.multi && a.maxT >= 28 && o.bottom === 'pants') P.push('legsHot');
+  else if(a.minT <= 18 && o.bottom === 'shorts') P.push('legsCold');
   const open = o.shoes === 'sandals' || o.shoes === 'slippers';
   if(a.minT <= 15 && open) P.push('feetCold');   // 下雨穿拖鞋不算錯，只在答對時提醒（見 tips）
   if(a.typhoon){
@@ -409,7 +411,8 @@ function extras(o, scn){
   if(!a.rain && (acc.includes('umbrella') || o.outer === 'raincoat')) E.push('extraRain');
   if(!a.air && acc.includes('mask')) E.push('extraMask');
   if(o.outer === 'jacket' && a.minT >= 24) E.push('extraJacket');
-  if(!a.sun && acc.includes('sunscreen')) E.push('extraSun');
+  if(acc.includes('sunscreen') && !sunHeard(scn)) E.push('extraSun');
+  if(acc.includes('shades') && !sunHeard(scn)) E.push('extraShades');
   if(!a.rain && o.shoes === 'boots') E.push('extraBoots');
   return E;
 }
@@ -417,7 +420,11 @@ const pointsFor = (attempts, peeked, extraN) => Math.max(1, (attempts === 0 ? 10
 // 答對時的小提醒（不算錯）
 function tips(o, scn){
   const a = analyze(scn), T2 = [];
-  if(a.rain && (o.shoes === 'sandals' || o.shoes === 'slippers')) T2.push('feetWetTip');
+  if(a.typhoon) T2.push('typhoonHome');
+  if(a.rain && o.shoes === 'slippers') T2.push('feetWetTip');
+  if(a.rain && o.shoes === 'sandals') T2.push('feetWetTipS');
+  if(a.maxT >= 28 && a.minT >= 22 && o.bottom === 'pants') T2.push('legsHotTip');
+  if(a.minT >= 19 && a.minT <= 21 && ITEMS[o.top].w + ITEMS[o.bottom].w + (o.outer ? ITEMS[o.outer].w : 0) < 3) T2.push('coolTip');
   return T2;
 }
 const PERIOD_REF = {morning: ['早上', 'zao3 shang4', 'por la mañana', 'in the morning'], afternoon: ['下午', 'xia4 wu3', 'por la tarde', 'in the afternoon'], evening: ['晚上', 'wan3 shang4', 'por la noche', 'in the evening']};
@@ -426,10 +433,16 @@ const whenOf = (scn, f) => { if(!scn || scn.periods.length < 2) return null; con
 const coldest = scn => p => p.t === analyze(scn).minT;
 const MSG = {
   incomplete: () => sent([T('還沒穿好', 'hai2 mei2 chuan1 hao3', 'todavía no estás vestido', 'you are not dressed yet'), C, T('要選上衣', 'yao4 xuan3 shang4 yi1', 'elige una prenda de arriba', 'choose a top'), PUN('、', ','), T('下身', 'xia4 shen1', 'una de abajo', 'bottoms'), T('和', 'han4', 'y', 'and'), T('鞋子', 'xie2 zi5', 'zapatos', 'shoes')], '。'),
-  cold: scn => sent([whenOf(scn, scn && coldest(scn)), T('太冷了', 'tai4 leng3 le5', 'hace demasiado frío', 'it is too cold'), C, T('要多穿一點', 'yao4 duo1 chuan1 yi4 dian3', 'abrígate más', 'wear more')], '。'),
+  cold: scn => sent([whenOf(scn, scn && coldest(scn)), scn && analyze(scn).minT >= 16 ? FEEL_F.cool : T('太冷了', 'tai4 leng3 le5', 'hace demasiado frío', 'it is too cold'), C, T('要多穿一點', 'yao4 duo1 chuan1 yi4 dian3', 'abrígate más', 'wear more')], '。'),
   hot: () => sent([T('太熱了', 'tai4 re4 le5', 'hace demasiado calor', 'it is too hot'), C, T('穿太多了', 'chuan1 tai4 duo1 le5', 'llevas demasiada ropa', 'you are wearing too much')], '。'),
   legsCold: () => sent([T('腿會冷', 'tui3 hui4 leng3', 'tendrás frío en las piernas', 'your legs will be cold'), C, T('要穿長褲', 'yao4 chuan1 chang2 ku4', 'ponte pantalones largos', 'wear long pants')], '。'),
-  legsHot: () => sent([T('穿長褲太熱了', 'chuan1 chang2 ku4 tai4 re4 le5', 'con pantalones largos hace demasiado calor', 'long pants are too hot'), C, ALLOW_SKIRT ? T('要穿短褲或裙子', 'yao4 chuan1 duan3 ku4 huo4 qun2 zi5', 'ponte pantalones cortos o falda', 'wear shorts or a skirt') : T('要穿短褲', 'yao4 chuan1 duan3 ku4', 'ponte pantalones cortos', 'wear shorts')], '。'),
+  noTank: () => sent([T('穿背心太冷了', 'chuan1 bei4 xin1 tai4 leng3 le5', 'con camiseta sin mangas hace demasiado frío', 'a tank top is too cold'), C, T('要換一件上衣', 'yao4 huan4 yi2 jian4 shang4 yi1', 'cámbiate la prenda de arriba', 'change your top')], '。'),
+  needOuter: scn => sent([whenOf(scn, scn && coldest(scn)), T('很冷', 'hen3 leng3', 'hace mucho frío', 'it is very cold'), C, T('要穿外套', 'yao4 chuan1 wai4 tao4', 'ponte una chaqueta', 'wear a jacket')], '。'),
+  legsHotTip: () => sent([T('穿長褲會有點熱喔', 'chuan1 chang2 ku4 hui4 you3 dian3 re4 o1', 'con pantalones largos tendrás un poco de calor', 'long pants will feel a bit hot')], '。'),
+  coolTip: () => sent([T('有點涼', 'you3 dian3 liang2', 'hace un poco de fresco', 'it is a bit cool'), C, T('可以多穿一點', 'ke3 yi3 duo1 chuan1 yi4 dian3', 'puedes abrigarte un poco más', 'you can wear a bit more')], '。'),
+  typhoonHome: () => sent([T('買完東西', 'mai3 wan2 dong1 xi5', 'después de comprar', 'after shopping'), C, T('快點回家', 'kuai4 dian3 hui2 jia1', 'vuelve pronto a casa', 'go home quickly')], '。'),
+  feetWetTipS: () => sent([T('下雨天穿涼鞋', 'xia4 yu3 tian1 chuan1 liang2 xie2', 'con lluvia y sandalias', 'rain and sandals'), C, T('腳會濕喔', 'jiao3 hui4 shi1 o1', 'se te mojarán los pies', 'your feet will get wet')], '。'),
+  extraShades: () => sent([T('今天沒有大太陽', 'jin1 tian1 mei2 you3 da4 tai4 yang2', 'hoy no hay mucho sol', 'there is not much sun today'), C, T('不用戴太陽眼鏡', 'bu2 yong4 dai4 tai4 yang2 yan3 jing4', 'no hacen falta gafas de sol', 'you do not need sunglasses')], '。'),
   feetCold: () => sent([T('腳會冷', 'jiao3 hui4 leng3', 'tendrás frío en los pies', 'your feet will be cold'), C, T('不要穿拖鞋或涼鞋', 'bu2 yao4 chuan1 tuo1 xie2 huo4 liang2 xie2', 'no uses chancletas ni sandalias', 'do not wear flip-flops or sandals')], '。'),
   feetWetTip: () => sent([T('下雨天穿拖鞋', 'xia4 yu3 tian1 chuan1 tuo1 xie2', 'con lluvia y chancletas', 'rain and flip-flops'), C, T('腳會濕喔', 'jiao3 hui4 shi1 o1', 'se te mojarán los pies', 'your feet will get wet')], '。'),
   feetWet: () => sent([T('下雨天', 'xia4 yu3 tian1', 'en un día de lluvia', 'on a rainy day'), C, T('腳會濕', 'jiao3 hui4 shi1', 'se te mojarán los pies', 'your feet will get wet'), C, T('不要穿拖鞋或涼鞋', 'bu2 yao4 chuan1 tuo1 xie2 huo4 liang2 xie2', 'no uses chancletas ni sandalias', 'do not wear flip-flops or sandals')], '。'),
@@ -439,15 +452,15 @@ const MSG = {
   sun: scn => sent([whenOf(scn, p => p.sky === 'sunny' && p.t >= 28), T('太陽很大', 'tai4 yang2 hen3 da4', 'el sol es fuerte', 'the sun is strong'), C, T('要戴帽子', 'yao4 dai4 mao4 zi5', 'ponte sombrero', 'wear a hat'), PUN('、', ','), T('太陽眼鏡', 'tai4 yang2 yan3 jing4', 'gafas de sol', 'sunglasses'), PUN('，', ','), T('或擦防曬乳', 'huo4 ca1 fang2 shai4 ru3', 'o ponte protector solar', 'or put on sunscreen')], '。'),
   air: () => sent([T('空氣不好', 'kong1 qi4 bu4 hao3', 'el aire está contaminado', 'the air is bad'), C, T('要戴口罩', 'yao4 dai4 kou3 zhao4', 'ponte mascarilla', 'wear a mask')], '。'),
   needScarf: () => sent([T('很冷', 'hen3 leng3', 'hace mucho frío', 'it is very cold'), C, T('要圍圍巾或戴手套', 'yao4 wei2 wei2 jin1 huo4 dai4 shou3 tao4', 'ponte bufanda o guantes', 'wear a scarf or gloves')], '。'),
-  noScarf: () => sent([T('不用圍巾和手套', 'bu2 yong4 wei2 jin1 han4 shou3 tao4', 'no necesitas bufanda ni guantes', 'you do not need a scarf or gloves'), C, T('太熱了', 'tai4 re4 le5', 'hace demasiado calor', 'it is too hot')], '。'),
+  noScarf: () => sent([T('還不用圍巾和手套', 'hai2 bu2 yong4 wei2 jin1 han4 shou3 tao4', 'todavía no necesitas bufanda ni guantes', 'you do not need a scarf or gloves yet')], '。'),
   extraRain: () => sent([T('今天不會下雨', 'jin1 tian1 bu2 hui4 xia4 yu3', 'hoy no va a llover', 'it will not rain today'), C, T('不用帶雨具', 'bu2 yong4 dai4 yu3 ju4', 'no hace falta llevar cosas para la lluvia', 'you do not need rain gear')], '。'),
   extraMask: () => sent([T('今天空氣沒有不好', 'jin1 tian1 kong1 qi4 mei2 you3 bu4 hao3', 'hoy el aire no está mal', 'the air is not bad today'), C, T('不用戴口罩', 'bu2 yong4 dai4 kou3 zhao4', 'no hace falta mascarilla', 'you do not need a mask')], '。'),
   extraJacket: () => sent([T('今天不冷', 'jin1 tian1 bu4 leng3', 'hoy no hace frío', 'it is not cold today'), C, T('不用帶外套', 'bu2 yong4 dai4 wai4 tao4', 'no hace falta chaqueta', 'you do not need a jacket')], '。'),
-  extraSun: () => sent([T('太陽不大', 'tai4 yang2 bu2 da4', 'el sol no es fuerte', 'the sun is not strong'), C, T('不用擦防曬乳', 'bu2 yong4 ca1 fang2 shai4 ru3', 'no hace falta protector solar', 'you do not need sunscreen')], '。'),
+  extraSun: () => sent([T('今天沒有大太陽', 'jin1 tian1 mei2 you3 da4 tai4 yang2', 'hoy no hay mucho sol', 'there is not much sun today'), C, T('不用擦防曬乳', 'bu2 yong4 ca1 fang2 shai4 ru3', 'no hace falta protector solar', 'you do not need sunscreen')], '。'),
   extraBoots: () => sent([T('今天不會下雨', 'jin1 tian1 bu2 hui4 xia4 yu3', 'hoy no va a llover', 'it will not rain today'), C, T('不用穿雨鞋', 'bu2 yong4 chuan1 yu3 xie2', 'no hacen falta botas de lluvia', 'you do not need rain boots')], '。'),
   tooThick: () => sent([T('不用穿這麼厚', 'bu2 yong4 chuan1 zhe4 me5 hou4', 'no hace falta abrigarse tanto', 'you do not need to wear so thick')], '。')
 };
-const MOOD_OF = {cold:'cold', legsCold:'cold', feetCold:'cold', needScarf:'cold', hot:'hot', legsHot:'hot', noScarf:'hot', tooThick:'hot', sun:'hot', needRain:'wet', needRaincoat:'wet', feetWet:'wet', typhoonUmb:'wet'};
+const MOOD_OF = {cold:'cold', legsCold:'cold', feetCold:'cold', needScarf:'cold', hot:'hot', noTank:'cold', needOuter:'cold', noScarf:'sad', tooThick:'hot', sun:'hot', needRain:'wet', needRaincoat:'wet', feetWet:'wet', typhoonUmb:'wet'};
 const OKMSG = [
   () => sent([T('穿對了', 'chuan1 dui4 le5', '¡vestido correctamente', 'dressed right'), C, T('出門吧', 'chu1 men2 ba5', 'a salir', 'off you go')], '！'),
   () => sent([T('穿得很好', 'chuan1 de5 hen3 hao3', 'vas muy bien vestido', 'you are dressed well'), C, T('出門吧', 'chu1 men2 ba5', 'a salir', 'off you go')], '！'),
@@ -473,7 +486,7 @@ const BASE_TYPES = [
 ];
 const HOTSKY = () => pick(['sunny', 'sunny', 'cloudy']);   // 熱天不一定有大太陽，要聽有沒有說「太陽很大」
 const SWING_TYPES = [
-  {name:'coldToHot',    make: () => [mkP('sunny', rint(11, 15), 'morning'), mkP(HOTSKY(), rint(28, 31), 'afternoon')]},
+  {name:'coldToWarm',   make: () => { const t = rint(13, 15); return [mkP('sunny', t, 'morning'), mkP('sunny', t + rint(11, 12), 'afternoon')]; }},
   {name:'coldToRain',   make: () => [mkP(pick(['sunny', 'cloudy']), rint(11, 15), 'morning'), mkP('rainy', rint(16, 19), 'afternoon')]},
   {name:'warmToRain',   make: () => [mkP('sunny', rint(24, 26), 'morning'), mkP('rainy', rint(21, 23), 'afternoon')]},
   {name:'rainToHot',    make: () => [mkP('rainy', rint(24, 26), 'morning'), mkP(HOTSKY(), rint(30, 32), 'afternoon')]},
@@ -484,13 +497,15 @@ const SWING_TYPES = [
   {name:'hotAllDay',    make: () => [mkP(HOTSKY(), rint(28, 30), 'morning'), mkP(HOTSKY(), rint(32, 34), 'afternoon')]}
 ];
 const FORMATS = ['news', 'phone', 'push', 'friend'];
+const L1_T = {vcold: 8, cold: 13, cool: 20, warm: 25, hot: 30, sweltering: 33};
 function genScenario(level, fmt, avoidName){
-  const day = pick(['today', 'tomorrow']);
+  const day = 'today';   // 按下去就出門，所以只說今天
   let type, periods;
   const pool = level === 3 ? SWING_TYPES : BASE_TYPES;
   do { type = pick(pool); } while(type.name === avoidName && pool.length > 1);
   if(level === 3) periods = type.make(); else periods = [type.make()];
-  if(level === 1) periods.forEach(p => { if(feelKey(p.t) === 'cool') p.t = Math.max(p.t, 19); });   // 第一關只說「涼爽」，不能用 16～18 度的標準要求多穿
+  // 第一關只聽得到「很冷／涼爽／很熱」，所以同一種說法固定用同一個溫度，聽起來一樣答案就一樣
+  if(level === 1) periods.forEach(p => { p.t = p.sky === 'typhoon' ? L1_T.hot : L1_T[feelKey(p.t)]; });
   return {level, day, fmt, type: type.name, periods};
 }
 
@@ -522,7 +537,7 @@ function buildNews(scn){
 function buildPhone(scn){
   const ps = scn.periods, p = ps[0], d = dayPart(scn), L = scn.level;
   const WILL = T('會下雨', 'hui4 xia4 yu3', 'va a llover', 'it is going to rain');
-  const TYPH = T('有颱風', 'you3 tai2 feng1', 'hay un tifón', 'there is a typhoon');
+  const TYPH = SKY_NOW.typhoon;
   const NOT = T('不會下雨', 'bu2 hui4 xia4 yu3', 'no va a llover', 'it will not rain');
   if(L === 1){
     const tail = p.sky === 'typhoon' ? [C, STORM] : p.sky === 'rainy' ? [C, WILL] : null;
@@ -543,14 +558,14 @@ const TITLE = {
   typhoon: T('颱風特報', 'tai2 feng1 te4 bao4', 'Alerta de tifón', 'Typhoon warning'),
   rain: T('大雨特報', 'da4 yu3 te4 bao4', 'Alerta de lluvia fuerte', 'Heavy rain warning'),
   cold: T('低溫特報', 'di1 wen1 te4 bao4', 'Alerta de bajas temperaturas', 'Low temperature warning'),
-  hot: T('高溫特報', 'gao1 wen1 te4 bao4', 'Alerta de altas temperaturas', 'High temperature warning'),
+  hot: T('天氣提醒', 'tian1 qi4 ti2 xing3', 'Aviso del tiempo', 'Weather notice'),
   air: T('空氣品質提醒', 'kong1 qi4 pin3 zhi2 ti2 xing3', 'Aviso de calidad del aire', 'Air quality notice'),
-  swing: T('溫差特報', 'wen1 cha1 te4 bao4', 'Alerta de diferencia de temperatura', 'Temperature swing warning'),
+  swing: T('溫差提醒', 'wen1 cha1 ti2 xing3', 'Aviso de diferencia de temperatura', 'Temperature swing notice'),
   plain: T('天氣提醒', 'tian1 qi4 ti2 xing3', 'Aviso del tiempo', 'Weather notice')
 };
 function buildPush(scn){
   const ps = scn.periods, p = ps[0], d = dayPart(scn), L = scn.level, a = analyze(scn);
-  const kind = a.typhoon ? 'typhoon' : a.rain ? 'rain' : (L === 3 && a.minT <= 15 && a.maxT >= 26) ? 'swing' : a.minT <= 10 ? 'cold' : a.maxT >= 33 ? 'hot' : a.air ? 'air' : 'plain';
+  const kind = a.typhoon ? 'typhoon' : a.rain ? 'rain' : (L === 3 && a.maxT - a.minT >= 10) ? 'swing' : a.minT <= 10 ? 'cold' : a.maxT >= 33 ? 'hot' : a.air ? 'air' : 'plain';
   const title = sent([TITLE[kind]], '！');
   let body;
   if(L === 3){
@@ -574,7 +589,7 @@ function buildFriend(scn){
   const FWILL = T('會下雨', 'hui4 xia4 yu3', 'va a llover', 'it is going to rain');
   if(L === 1){
     let s1;
-    if(p.sky === 'typhoon') s1 = sent([T('外面有颱風', 'wai4 mian4 you3 tai2 feng1', 'afuera hay tifón', 'there is a typhoon outside'), OH], '！');
+    if(p.sky === 'typhoon') s1 = sent([SKY_NOW.typhoon, OH], '！');
     else if(p.sky === 'rainy') s1 = sent([T('外面在下雨', 'wai4 mian4 zai4 xia4 yu3', 'afuera está lloviendo', 'it is raining outside'), C, feelPart(p.t, true), OH], '！');
     else if(p.air) s1 = sent([T('空氣不太好', 'kong1 qi4 bu2 tai4 hao3', 'el aire no está muy bien', 'the air is not so good'), OH], '！');
     else if(feelKey(p.t) === 'warm') s1 = sent([d, feelPart(p.t, true), C, T('很舒服', 'hen3 shu1 fu2', 'se está muy a gusto', 'it is very comfortable')], '！');
@@ -585,7 +600,7 @@ function buildFriend(scn){
   if(L === 2){
     const s1 = sent([d, N(p.t), DEG, OH, C, feelPart(p.t, true)], '！');
     let s2 = null;
-    if(p.sky === 'typhoon') s2 = sent([T('外面有颱風', 'wai4 mian4 you3 tai2 feng1', 'afuera hay tifón', 'there is a typhoon outside'), OH], '！');
+    if(p.sky === 'typhoon') s2 = sent([SKY_NOW.typhoon, OH], '！');
     else if(p.sky === 'rainy') s2 = sent([PROB(p.prob), OH], '！');
     else if(p.air) s2 = sent([T('空氣不太好', 'kong1 qi4 bu2 tai4 hao3', 'el aire no está muy bien', 'the air is not so good'), OH], '！');
     return para(s1, s2);
@@ -596,12 +611,23 @@ function buildFriend(scn){
 const BUILDERS = {news: buildNews, phone: buildPhone, push: buildPush, friend: buildFriend};
 const SUNBIG = T('太陽很大', 'tai4 yang2 hen3 da4', 'el sol es fuerte', 'the sun is strong');
 function say(scn){
-  const ph = BUILDERS[scn.fmt](scn), zh = ph.segs.map(s => s.zh).join('');
+  let ph = BUILDERS[scn.fmt](scn);
+  const p0 = scn.periods[0], fr = scn.fmt === 'friend', end = fr ? '！' : '。', oh = fr ? OH : null, a = analyze(scn);
+  const zh = segsOf(ph);
+  // 一定要聽得到冷熱：第一關說感覺，第二關說溫度
+  if(scn.level === 1 && !Object.keys(FEEL).some(k => zh.includes(segsOf(FEEL[k])) || zh.includes(segsOf(FEEL_F[k])))) ph = para(ph, sent([zh.includes('今天') ? T('天氣', 'tian1 qi4', '', '') : dayPart(scn), feelPart(p0.t, fr), oh], end));
+  if(scn.level === 2 && !zh.includes('度')) ph = para(ph, sent([TEMP(p0.t)], end));
+  // 颱風天多半待在家，所以說明為什麼要出門
+  if(a.typhoon) ph = para(ph, sent([T('出門買東西', 'chu1 men2 mai3 dong1 xi5', 'si sales a comprar', 'if you go out shopping'), C, T('要小心', 'yao4 xiao3 xin1', 'ten cuidado', 'be careful'), oh], end));
   // 要防曬的題目，句子裡一定要聽得到線索（晴天／太陽很大／防曬），不能只說溫度
-  if(!analyze(scn).sun || /晴|太陽|防曬/.test(zh)) return ph;
-  const p = scn.periods.filter(x => x.sky === 'sunny' && x.t >= 28).pop(), fr = scn.fmt === 'friend';
-  return para(ph, sent([p.when ? PERIOD[p.when] : null, SUNBIG, fr ? OH : null], fr ? '！' : '。'));
+  if(!a.sun || /晴|太陽|防曬/.test(zh)) return ph;
+  const p = scn.periods.filter(x => x.sky === 'sunny' && x.t >= 28).pop();
+  return para(ph, sent([p.when ? PERIOD[p.when] : null, SUNBIG, oh], end));
 }
+const segsOf = ph => ph.segs.map(x => x.zh).join('');
+// 有沒有「聽到」太陽（沒聽到就不用帶防曬的東西）；同一題只算一次
+const SUN_HEARD = new WeakMap();
+function sunHeard(scn){ if(!SUN_HEARD.has(scn)) SUN_HEARD.set(scn, analyze(scn).sun || (!!scn.fmt && /晴|太陽/.test(segsOf(say(scn)))) || (!scn.fmt && scn.periods.some(p => p.sky === 'sunny'))); return SUN_HEARD.get(scn); }
 
 /* ---------- 找一組正確的穿法（答錯兩次時示範）---------- */
 function subsets(arr, maxN){
@@ -618,7 +644,7 @@ function allSolutions(scn){
   return out;
 }
 function solve(scn){
-  const all = allSolutions(scn).filter(o => !extras(o, scn).length); if(!all.length) return null;
+  const all = allSolutions(scn).filter(o => !extras(o, scn).length && !tips(o, scn).some(t => t !== 'typhoonHome')); if(!all.length) return null;
   const min = Math.min(...all.map(o => o.acc.length + (o.outer ? 1 : 0)));
   return pick(all.filter(o => o.acc.length + (o.outer ? 1 : 0) <= min + 1));
 }

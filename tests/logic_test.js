@@ -102,13 +102,18 @@ for(let level = 1; level <= 3; level++){
   const heard = new Map(), sample = [];
   for(let i = 0; i < 4000; i++){
     const scn = API.genScenario(level, API.FORMATS[i % 4], null), zh = API.say(scn).segs.map(x => x.zh).join('');
+    ok(!/明天|外面有颱風|特報.*特報|高溫特報/.test(zh), 'L' + level + ' 不合理的說法：' + zh);
+    if(API.analyze(scn).typhoon) ok(/出門買東西/.test(zh), '颱風天要說為什麼出門：' + zh);
+    ok(level === 1 ? /冷|涼|暖|熱|悶/.test(zh) : /度/.test(zh), 'L' + level + ' 聽不到冷熱：' + zh);
+    if(scn.periods.length > 1) ok(Math.abs(scn.periods[0].t - scn.periods[1].t) <= 12, '一天溫差太大');
     if(API.analyze(scn).sun) ok(/晴|太陽|防曬/.test(zh), 'L' + level + ' 要防曬卻聽不到線索：' + zh);
     const k = scn.fmt + zh; if(!heard.has(k)) heard.set(k, []); const l = heard.get(k), id = JSON.stringify(scn.periods.map(p => [p.t, p.sky, p.air]));
     if(!l.some(x => x.id === id)) l.push({id, scn});
     if(i < 480) sample.push(scn);
   }
   heard.forEach((l, k) => { if(l.length > 1){   // 聽起來一樣的題目，正確答案也要一樣：某一題對的穿法，另一題也要對
-    const good = API.solve(l[0].scn); ok(l.every(x => API.check(good, x.scn).length === 0), 'L' + level + ' 聽起來一樣但答案不同：' + k + ' ' + l.map(x => x.id).join('／')); } });
+    const sig = x => outs.map(o => API.check(o, x.scn).join() + '|' + API.extras(o, x.scn).join()).join(';');   // 每一種穿法的對錯、扣分原因都要一樣
+    const first = sig(l[0]); l.slice(1).forEach(x => ok(sig(x) === first, 'L' + level + ' 聽起來一樣但答案不同：' + k + ' ' + l[0].id + '／' + x.id)); } });
   let best = 0, pass = 0, bo = null;
   outs.forEach(o => { let f = 0, c = 0; for(const x of sample) if(!API.check(o, x).length){ c++; if(!API.extras(o, x).length) f++; } if(f > best){ best = f; bo = o; } if(c > pass) pass = c; });
   console.log('L' + level + ' 每題都穿同一套：最多滿分 ' + (100 * best / sample.length).toFixed(0) + '%、最多算對 ' + (100 * pass / sample.length).toFixed(0) + '%　' + JSON.stringify(bo));
@@ -148,6 +153,18 @@ ok(API.extras(O('tee', null, 'pants', 'boots', []), S(24, 'cloudy')).includes('e
 ok(API.extras(O('long', null, 'pants', 'boots', ['umbrella']), S(19, 'rainy')).length === 0, '下雨帶傘穿雨鞋：不算多帶');
 eq(API.pointsFor(0, false, 0), 10, '一次答對 10 分'); eq(API.pointsFor(0, true, 1), 5, '看字＋多帶一樣 5 分'); eq(API.pointsFor(1, true, 3), 1, '最低 1 分');
 eq(API.MSG.needRain({periods: [{when: 'morning', t: 12, sky: 'sunny'}, {when: 'afternoon', t: 17, sky: 'rainy'}]}).segs.map(x => x.zh).join(''), '下午會下雨，要帶雨傘或穿雨衣。', '第三關說明帶時段');
+/* 2026-12-26 常理檢查 */
+ok(check_ok(O('tee', null, 'pants', 'sneakers', ['hat']), S(30, 'sunny')) && API.tips(O('tee', null, 'pants', 'sneakers', ['hat']), S(30, 'sunny')).includes('legsHotTip'), '30 度穿長褲算對、提醒有點熱');
+ok(has(API.check(O('long', null, 'pants', 'sneakers', ['hat']), S(30, 'sunny')), 'hot'), '30 度長袖長褲太熱');
+ok(has(API.check(O('sweater', null, 'pants', 'sneakers', ['scarf', 'gloves']), S(7, 'sunny')), 'needOuter'), '7 度沒外套不行');
+ok(has(API.check(O('tank', 'coat', 'pants', 'sneakers', ['scarf']), S(7, 'sunny')), 'noTank'), '7 度穿背心不行');
+ok(check_ok(O('tee', null, 'shorts', 'sneakers', []), S(21, 'cloudy')) && API.tips(O('tee', null, 'shorts', 'sneakers', []), S(21, 'cloudy')).includes('coolTip'), '21 度短袖短褲算對、提醒有點涼');
+ok(has(API.check(O('tee', null, 'shorts', 'sneakers', []), S(17, 'cloudy')), 'legsCold'), '17 度短褲不行');
+ok(API.extras(O('tee', 'raincoat', 'shorts', 'boots', ['shades']), S(28, 'typhoon')).includes('extraShades'), '颱風天戴太陽眼鏡：多帶');
+ok(API.extras(O('tee', null, 'shorts', 'sneakers', ['shades']), S(30, 'sunny')).length === 0, '大太陽戴太陽眼鏡：不算多帶');
+ok(API.tips(O('tee', null, 'shorts', 'sandals', ['umbrella']), S(30, 'rainy')).includes('feetWetTipS') && /涼鞋/.test(API.MSG.feetWetTipS().segs.map(x => x.zh).join('')), '下雨穿涼鞋要說涼鞋');
+ok(!/太熱/.test(API.MSG.noScarf().segs.map(x => x.zh).join('')), '不用圍巾的說明不能說太熱');
+ok(/有點涼/.test(API.MSG.cold(S(17, 'cloudy')).segs.map(x => x.zh).join('')) && /太冷/.test(API.MSG.cold(S(7, 'cloudy')).segs.map(x => x.zh).join('')), '17 度說有點涼、7 度說太冷');
 function check_ok(o, s){ const P = API.check(o, s); if(P.length) console.log('    （問題：' + P.join(',') + '）'); return P.length === 0; }
 
 /* 6. 用到的字：列出所有不同的字，方便檢查簡體對照表有沒有漏 */
