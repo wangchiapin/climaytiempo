@@ -74,6 +74,7 @@ with sync_playwright() as p:
     pg.locator('#stage').screenshot(path=str(OUT / '06_outfit_rain.png'))
     pg.evaluate('document.getElementById("bHome").click()')
 
+    BADFIT = ['sweater', 'coat', 'shorts', 'sandals']   # 天冷腿會冷、天熱太厚：每一題都不對
     # ---- 完整玩三關：每關 10 題，混合答對／答錯一次／答錯兩次 ----
     def play_level(level):
         pg.wait_for_selector('#bStart')
@@ -99,10 +100,12 @@ with sync_playwright() as p:
                 dress(wear); pg.click('#bGo')
                 pg.wait_for_selector('#bNext'); check('msgbox ok' in pg.inner_html('#msg'), f'L{level} 第{r}題答對卻沒出現成功訊息')
             elif mode == 2:    # 先答錯（什麼都不選→還沒穿好；或亂穿）再答對
-                pg.click('#bGo'); pg.wait_for_selector('#msg .msgbox.bad')
+                before = pg.evaluate('__WO.G.attempts')
+                pg.click('#bGo'); pg.wait_for_selector('#msg .msgbox.info')
+                check(before == 0 and pg.evaluate('__WO.G.attempts') == 0, '還沒穿好就按出門：不能扣機會')
                 if r == 2: pg.screenshot(path=str(OUT / f'11_L{level}_wrong_incomplete.png'), full_page=True)
-                dress(['tank', 'shorts', 'sandals'])
-                pg.click('#bGo'); pg.wait_for_selector('#msg .msgbox')
+                dress(BADFIT)
+                pg.click('#bGo'); pg.wait_for_selector('#msg .msgbox.bad')
                 bad = pg.evaluate('document.querySelectorAll("#msg .msgbox.bad").length')
                 if bad:   # 真的錯了（多半如此），接著穿對
                     if r == 5: pg.screenshot(path=str(OUT / f'12_L{level}_wrong_try2.png'), full_page=True)
@@ -110,14 +113,21 @@ with sync_playwright() as p:
                     dress(wear); pg.click('#bGo')
                 pg.wait_for_selector('#bNext')
             else:              # 連錯兩次 → 顯示答案
-                pg.click('#bGo'); pg.wait_for_selector('#msg .msgbox.bad')
-                dress(['tank', 'shorts', 'sandals']); pg.click('#bGo')
+                dress(BADFIT)
+                pg.click('#bGo'); pg.wait_for_selector('#msg .msgbox.bad'); pg.click('#bGo')
                 pg.wait_for_selector('#bNext')
+                check(pg.locator('#msg .msgbox.bad').count() == 1, f'L{level} 第{r}題答錯兩次要說原因')
+                check(pg.locator('.refchip').count() == 1, f'L{level} 第{r}題答錯兩次要標參考穿法')
+                check(pg.evaluate('__WO.check(__WO.G.outfit,__WO.G.scn).length + __WO.extras(__WO.G.outfit,__WO.G.scn).length') == 0, '參考穿法要完全正確、沒有多帶')
             if r == 3: pg.screenshot(path=str(OUT / f'13_L{level}_result.png'), full_page=True)
             pg.click('#bNext')
         pg.wait_for_selector('#bAgain')
         pg.wait_for_timeout(300)
         pg.screenshot(path=str(OUT / f'14_L{level}_end.png'), full_page=True)
+        n_bad = pg.evaluate('__WO.G.results.filter(r=>r.why.length||!r.pts).length')
+        check(n_bad >= 6 and pg.locator('.rv').count() == n_bad, f'L{level} 複習要列出每一題答錯的（{n_bad} 題）')
+        k = pg.evaluate('window.__spoken.length'); pg.click('.rv [data-say] >> nth=0')
+        check(pg.evaluate('window.__spoken.length') == k + 1, '複習可以重聽')
         note = pg.inner_text('#saveNote')
         check(note.strip() != '', f'L{level} 結束畫面沒有儲存提示')
         pg.click('#bH2')
@@ -151,6 +161,28 @@ with sync_playwright() as p:
     # 靜音鈕、版權
     check(pg.locator('#hgMute').count() == 1 and pg.locator('#hgCopy').count() == 1, '要有靜音鈕和版權行')
     check(pg.locator('#bBoard').count() == 0, '不該有排行榜按鈕')
+    # ---- 多帶東西扣分（真的點）----
+    pg.evaluate("(()=>{const s=JSON.parse(localStorage.getItem('hanziGames.settings'));s.script='trad';s.lang='es';s.phon='pinyin';localStorage.setItem('hanziGames.settings',JSON.stringify(s))})()")
+    pg.reload(); pg.wait_for_selector('#bStart'); pg.click('#bStart'); pg.wait_for_selector('#bGo')
+    pg.evaluate("__WO.G.scn={level:2,day:'today',fmt:'news',type:'x',periods:[{when:null,t:25,sky:'cloudy',prob:10,air:false}]}")
+    dress(['tee', 'pants', 'sneakers', 'umbrella', 'mask']); pg.click('#bGo'); pg.wait_for_selector('#bNext')
+    check(pg.evaluate('__WO.G.score') == 6, '25 度沒下雨、空氣正常：多帶雨傘和口罩要從 10 分變 6 分')
+    check('不用帶雨具' in pg.evaluate("[...document.querySelectorAll('#msg ruby')].map(r=>r.firstChild.data).join('')"), '要提醒不用帶雨具')
+    pg.click('#bHome')
+    # ---- 手機版面：整頁不捲、出門鈕看得到、靜音鈕和版權不擋東西 ----
+    OVER = "(()=>{const m=document.getElementById('hgMute').getBoundingClientRect();return [...document.querySelectorAll('button')].filter(b=>b.id!=='hgMute'&&b.offsetParent).filter(b=>{const r=b.getBoundingClientRect();return r.left<m.right&&r.right>m.left&&r.top<m.bottom&&r.bottom>m.top}).map(b=>b.id||b.textContent)})()"
+    for w, h in ((390, 844), (375, 667), (360, 640), (430, 932)):
+        pg.set_viewport_size({'width': w, 'height': h})
+        check(pg.evaluate('getComputedStyle(document.getElementById("hgCopy")).position') == 'static', '版權不能釘在畫面上')
+        check(pg.evaluate(OVER) == [], f'{w}x{h} 首頁靜音鈕擋到按鈕')
+        pg.click('#bStart'); pg.wait_for_selector('#bGo'); pg.wait_for_timeout(100)
+        for state in ('play', 'wrong', 'done'):
+            if state == 'wrong': dress(BADFIT); pg.click('#bGo')
+            if state == 'done': pg.click('#bGo'); pg.wait_for_selector('#bNext')
+            r = pg.evaluate("(()=>{const b=(document.getElementById('bGo')||document.getElementById('bNext')).getBoundingClientRect();window.scrollTo(0,500);const c=document.querySelector('#stage').getBoundingClientRect();return [document.documentElement.scrollHeight<=innerHeight,window.scrollY,b.bottom<=innerHeight&&b.top>0,document.querySelector('.topbar').getBoundingClientRect().top>=0,c.height]})()")
+            check(r[0] and r[1] == 0 and r[2] and r[3] and r[4] >= 90, f'{w}x{h} {state} 版面 {r}')
+            check(pg.evaluate(OVER) == [], f'{w}x{h} {state} 靜音鈕擋到按鈕')
+        pg.click('#bHome')
     # 桌機寬度
     pg.set_viewport_size({'width': 1100, 'height': 800})
     pg.click('#bStart'); pg.wait_for_selector('#bGo')

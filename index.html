@@ -11,8 +11,8 @@ html{color-scheme:light}
 :root{--bg:#e8e0d0;--card:#f7f2e8;--card2:#efe7d6;--ink:#2f2b27;--ink2:#6a6258;--line:#c4b9a2;--accent:#4f6b5c;--accent2:#3f5a4c;--warn:#b4694f;--ok:#4f7a5a;--bad:#a8473a;--sel:#dfe8dc}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
-body{min-height:100vh;padding-bottom:34px}
-#app{max-width:620px;margin:0 auto;padding:10px 12px 76px}
+body{min-height:100vh}
+#app{max-width:620px;margin:0 auto;padding:10px 12px 12px}
 .hidden{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 ruby{ruby-position:over}
@@ -150,7 +150,44 @@ body.start{background:linear-gradient(180deg,#cfe1e9 0,#e1e4dc 260px,#e8e0d0 520
 .grid[data-slot=top] .item::before,.grid[data-slot=outer] .item::before,.grid[data-slot=bottom] .item::before{content:"";position:absolute;top:1px;left:50%;width:36px;height:14px;margin-left:-18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 14'%3E%3Cpath d='M18 8V5.5a2.5 2.5 0 1 0-2.5-2.5' fill='none' stroke='%238c7550' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M18 8L3 13h30z' fill='none' stroke='%238c7550' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .grid[data-slot=acc] .item::before{content:"";position:absolute;top:2px;left:50%;width:14px;height:14px;margin-left:-7px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Ccircle cx='7' cy='4' r='3' fill='none' stroke='%238c7550' stroke-width='1.6'/%3E%3Cpath d='M7 7v6' stroke='%238c7550' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .grid[data-slot=shoes] .item{padding-top:6px}.grid[data-slot=shoes] .item svg{border-bottom:4px solid #b79f78;border-radius:2px}
-@media (min-width:760px){#app{max-width:900px}.play-wrap{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start}.stage{width:100%}}
+/* 答錯兩次：舞台左上角標「參考穿法」 */
+.stage{position:relative}.refchip{position:absolute;left:8px;top:8px;background:#fffdf7;border:1.5px solid var(--accent);border-radius:10px;padding:3px 10px;line-height:1.25;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+#sPlay.done #bPeek{display:none}
+/* 結算複習 */
+.review{margin-top:12px}.review h2{margin:0 0 4px;font-size:1.2rem;text-align:center;line-height:1.3}
+.rv{border-top:1px solid var(--line);padding:10px 0}.rvtop{display:flex;align-items:center;gap:8px}.rvtop .sp{flex:1}.rvtop .wicons{margin:0;gap:6px}.rvtop .btn{padding:6px 14px}
+.rvbody{display:flex;gap:10px;margin-top:6px}.rvpic{flex:0 0 92px;text-align:center}.rvpic svg{width:92px;height:auto;display:block}.rvcap{font-size:.78rem;line-height:1.2;display:block}
+.rvtxt{flex:1;min-width:0}.rvtxt .say{border:0;margin:0;padding:0;font-size:1.05rem}.rvtxt .msgbox{font-size:.95rem;padding:4px 10px;margin-top:4px}
+/* 靜音鈕固定在右上角，標題列幫它留位置 */
+.topbar{padding-right:46px;min-height:38px}
+/* 手機：網頁本身不捲、內容在裡面捲（game-kit 檢查清單第 12 項）；遊戲畫面整頁剛好一個螢幕，「出門」固定在最下面 */
+@media (max-width:759px){
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column}
+#app{flex:1 1 auto;min-height:0;width:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.playing #app{overflow:hidden;display:flex;flex-direction:column;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}.playing #hgCopy{display:none!important}
+#sPlay{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.play-wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.play-main{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
+.play-main>.frame,.play-main>#say{flex:none}
+.play-side{flex:none;max-height:62%;display:flex;flex-direction:column;min-height:0}
+.play-side .msg{overflow-y:auto;min-height:0;margin-top:6px}.play-side .msg:empty{margin:0}
+.actions{flex:none;margin-top:6px}.actions .btn.main{padding:8px 16px}.actions small.tr{line-height:1.1}
+.topbar{margin-bottom:6px}
+.frame .fbody{padding:6px 10px}.frame .dev{width:56px;flex:0 0 56px}.fhead{padding:3px 12px}
+.frame.phone .chip{margin-bottom:3px;padding:0 8px}.frame.friend .avatar{width:36px;flex:0 0 36px}.frame.friend .bub{padding:5px 8px}.frame.friend .bub .nm{margin-bottom:0}.frame.friend .dots{display:none}
+.frame.news .ticker{height:6px}.frame .acts .btn{padding:7px 10px}.frame .acts .btn.main{font-size:1rem}
+.stage{flex:1 1 200px;min-height:180px;width:100%;margin:6px auto 0;background:#efe5d0}.stage>svg{height:100%}
+.closet{padding:5px 7px 6px;flex:none}.closet .rail{height:5px;margin:1px 2px 5px}.closet .tab{padding:8px 1px 3px;font-size:.88rem}
+.closet .grid{display:flex;overflow-x:auto;gap:7px;padding:6px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.item{flex:0 0 27.5%;padding:14px 3px 4px;font-size:.98rem;line-height:1.7}.item svg{height:54px}.item small.tr{font-size:.68em}
+.grid[data-slot=shoes] .item{padding-top:4px}.grid[data-slot=shoes] .item svg{height:46px}
+.msgbox{padding:3px 10px;font-size:1rem;line-height:1.85}.msgbox .trl{line-height:1.25}
+#sPlay.done .closet{display:none}#sPlay.done .stage{order:-1;flex:1 0 200px;margin:0 0 6px}#sPlay.done .play-side{max-height:46%}
+.start .banner{max-width:250px}.start h1{margin:0;font-size:1.5rem;line-height:1.35}.start .sub{font-size:.88rem;margin-bottom:6px}.start .card{padding:4px 12px 10px}.start .sect{margin:7px 0 3px;font-size:.9rem;line-height:1.2}.start .choice{padding:4px 6px}.start .choice svg{width:62px}.start .lv{padding:6px 12px;margin-bottom:5px}.start input[type=text]{padding:7px 12px}
+}
+@media (max-width:759px) and (max-height:700px){.stage{min-height:96px}#sPlay.done .stage{flex-basis:165px}.item svg{height:42px}.grid[data-slot=shoes] .item svg{height:36px}.closet .tab small.tr{display:none}}
+@media (min-width:760px){#app{max-width:900px}#hgMute{right:max(12px,calc(50vw - 438px))!important}.play-wrap{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start}.stage{width:100%}}
 </style>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="每天一分鐘 · Cada día unos minutos">
@@ -366,28 +403,48 @@ function check(o, scn){
   if((o.outer === 'coat' && a.minT >= 16) || (o.top === 'sweater' && a.minT >= 22)) P.push('tooThick');
   return P;
 }
+// 多帶、多穿了用不到的東西：還是算對，但每一樣少 2 分（不然每題都穿同一套就會過）
+function extras(o, scn){
+  const a = analyze(scn), E = [], acc = o.acc || [];
+  if(!a.rain && (acc.includes('umbrella') || o.outer === 'raincoat')) E.push('extraRain');
+  if(!a.air && acc.includes('mask')) E.push('extraMask');
+  if(o.outer === 'jacket' && a.minT >= 24) E.push('extraJacket');
+  if(!a.sun && acc.includes('sunscreen')) E.push('extraSun');
+  if(!a.rain && o.shoes === 'boots') E.push('extraBoots');
+  return E;
+}
+const pointsFor = (attempts, peeked, extraN) => Math.max(1, (attempts === 0 ? 10 : 6) - (peeked ? 3 : 0) - 2 * extraN);
 // 答對時的小提醒（不算錯）
 function tips(o, scn){
   const a = analyze(scn), T2 = [];
   if(a.rain && (o.shoes === 'sandals' || o.shoes === 'slippers')) T2.push('feetWetTip');
   return T2;
 }
+const PERIOD_REF = {morning: ['早上', 'zao3 shang4', 'por la mañana', 'in the morning'], afternoon: ['下午', 'xia4 wu3', 'por la tarde', 'in the afternoon'], evening: ['晚上', 'wan3 shang4', 'por la noche', 'in the evening']};
+// 一天裡天氣會變的題目，說明要講是哪個時段（例：下午會下雨，要帶雨傘或穿雨衣）
+const whenOf = (scn, f) => { if(!scn || scn.periods.length < 2) return null; const p = scn.periods.filter(f); return p.length === 1 ? T(...PERIOD_REF[p[0].when]) : null; };
+const coldest = scn => p => p.t === analyze(scn).minT;
 const MSG = {
   incomplete: () => sent([T('還沒穿好', 'hai2 mei2 chuan1 hao3', 'todavía no estás vestido', 'you are not dressed yet'), C, T('要選上衣', 'yao4 xuan3 shang4 yi1', 'elige una prenda de arriba', 'choose a top'), PUN('、', ','), T('下身', 'xia4 shen1', 'una de abajo', 'bottoms'), T('和', 'han4', 'y', 'and'), T('鞋子', 'xie2 zi5', 'zapatos', 'shoes')], '。'),
-  cold: () => sent([T('太冷了', 'tai4 leng3 le5', 'hace demasiado frío', 'it is too cold'), C, T('要多穿一點', 'yao4 duo1 chuan1 yi4 dian3', 'abrígate más', 'wear more')], '。'),
+  cold: scn => sent([whenOf(scn, scn && coldest(scn)), T('太冷了', 'tai4 leng3 le5', 'hace demasiado frío', 'it is too cold'), C, T('要多穿一點', 'yao4 duo1 chuan1 yi4 dian3', 'abrígate más', 'wear more')], '。'),
   hot: () => sent([T('太熱了', 'tai4 re4 le5', 'hace demasiado calor', 'it is too hot'), C, T('穿太多了', 'chuan1 tai4 duo1 le5', 'llevas demasiada ropa', 'you are wearing too much')], '。'),
   legsCold: () => sent([T('腿會冷', 'tui3 hui4 leng3', 'tendrás frío en las piernas', 'your legs will be cold'), C, T('要穿長褲', 'yao4 chuan1 chang2 ku4', 'ponte pantalones largos', 'wear long pants')], '。'),
   legsHot: () => sent([T('穿長褲太熱了', 'chuan1 chang2 ku4 tai4 re4 le5', 'con pantalones largos hace demasiado calor', 'long pants are too hot'), C, ALLOW_SKIRT ? T('要穿短褲或裙子', 'yao4 chuan1 duan3 ku4 huo4 qun2 zi5', 'ponte pantalones cortos o falda', 'wear shorts or a skirt') : T('要穿短褲', 'yao4 chuan1 duan3 ku4', 'ponte pantalones cortos', 'wear shorts')], '。'),
   feetCold: () => sent([T('腳會冷', 'jiao3 hui4 leng3', 'tendrás frío en los pies', 'your feet will be cold'), C, T('不要穿拖鞋或涼鞋', 'bu2 yao4 chuan1 tuo1 xie2 huo4 liang2 xie2', 'no uses chancletas ni sandalias', 'do not wear flip-flops or sandals')], '。'),
   feetWetTip: () => sent([T('下雨天穿拖鞋', 'xia4 yu3 tian1 chuan1 tuo1 xie2', 'con lluvia y chancletas', 'rain and flip-flops'), C, T('腳會濕喔', 'jiao3 hui4 shi1 o1', 'se te mojarán los pies', 'your feet will get wet')], '。'),
   feetWet: () => sent([T('下雨天', 'xia4 yu3 tian1', 'en un día de lluvia', 'on a rainy day'), C, T('腳會濕', 'jiao3 hui4 shi1', 'se te mojarán los pies', 'your feet will get wet'), C, T('不要穿拖鞋或涼鞋', 'bu2 yao4 chuan1 tuo1 xie2 huo4 liang2 xie2', 'no uses chancletas ni sandalias', 'do not wear flip-flops or sandals')], '。'),
-  needRain: () => sent([T('會下雨', 'hui4 xia4 yu3', 'va a llover', 'it will rain'), C, T('要帶雨傘或穿雨衣', 'yao4 dai4 yu3 san3 huo4 chuan1 yu3 yi1', 'lleva paraguas o ponte impermeable', 'bring an umbrella or wear a raincoat')], '。'),
+  needRain: scn => sent([whenOf(scn, p => p.sky === 'rainy'), T('會下雨', 'hui4 xia4 yu3', 'va a llover', 'it will rain'), C, T('要帶雨傘或穿雨衣', 'yao4 dai4 yu3 san3 huo4 chuan1 yu3 yi1', 'lleva paraguas o ponte impermeable', 'bring an umbrella or wear a raincoat')], '。'),
   needRaincoat: () => sent([T('颱風天', 'tai2 feng1 tian1', 'en un día de tifón', 'on a typhoon day'), C, T('要穿雨衣', 'yao4 chuan1 yu3 yi1', 'ponte impermeable', 'wear a raincoat')], '。'),
   typhoonUmb: () => sent([T('風太大', 'feng1 tai4 da4', 'hace demasiado viento', 'the wind is too strong'), C, T('傘會壞掉', 'san3 hui4 huai4 diao4', 'el paraguas se romperá', 'an umbrella will break')], '。'),
-  sun: () => sent([T('太陽很大', 'tai4 yang2 hen3 da4', 'el sol es fuerte', 'the sun is strong'), C, T('要戴帽子', 'yao4 dai4 mao4 zi5', 'ponte sombrero', 'wear a hat'), PUN('、', ','), T('太陽眼鏡', 'tai4 yang2 yan3 jing4', 'gafas de sol', 'sunglasses'), PUN('，', ','), T('或擦防曬乳', 'huo4 ca1 fang2 shai4 ru3', 'o ponte protector solar', 'or put on sunscreen')], '。'),
+  sun: scn => sent([whenOf(scn, p => p.sky === 'sunny' && p.t >= 28), T('太陽很大', 'tai4 yang2 hen3 da4', 'el sol es fuerte', 'the sun is strong'), C, T('要戴帽子', 'yao4 dai4 mao4 zi5', 'ponte sombrero', 'wear a hat'), PUN('、', ','), T('太陽眼鏡', 'tai4 yang2 yan3 jing4', 'gafas de sol', 'sunglasses'), PUN('，', ','), T('或擦防曬乳', 'huo4 ca1 fang2 shai4 ru3', 'o ponte protector solar', 'or put on sunscreen')], '。'),
   air: () => sent([T('空氣不好', 'kong1 qi4 bu4 hao3', 'el aire está contaminado', 'the air is bad'), C, T('要戴口罩', 'yao4 dai4 kou3 zhao4', 'ponte mascarilla', 'wear a mask')], '。'),
   needScarf: () => sent([T('很冷', 'hen3 leng3', 'hace mucho frío', 'it is very cold'), C, T('要圍圍巾或戴手套', 'yao4 wei2 wei2 jin1 huo4 dai4 shou3 tao4', 'ponte bufanda o guantes', 'wear a scarf or gloves')], '。'),
   noScarf: () => sent([T('不用圍巾和手套', 'bu2 yong4 wei2 jin1 han4 shou3 tao4', 'no necesitas bufanda ni guantes', 'you do not need a scarf or gloves'), C, T('太熱了', 'tai4 re4 le5', 'hace demasiado calor', 'it is too hot')], '。'),
+  extraRain: () => sent([T('今天不會下雨', 'jin1 tian1 bu2 hui4 xia4 yu3', 'hoy no va a llover', 'it will not rain today'), C, T('不用帶雨具', 'bu2 yong4 dai4 yu3 ju4', 'no hace falta llevar cosas para la lluvia', 'you do not need rain gear')], '。'),
+  extraMask: () => sent([T('今天空氣沒有不好', 'jin1 tian1 kong1 qi4 mei2 you3 bu4 hao3', 'hoy el aire no está mal', 'the air is not bad today'), C, T('不用戴口罩', 'bu2 yong4 dai4 kou3 zhao4', 'no hace falta mascarilla', 'you do not need a mask')], '。'),
+  extraJacket: () => sent([T('今天不冷', 'jin1 tian1 bu4 leng3', 'hoy no hace frío', 'it is not cold today'), C, T('不用帶外套', 'bu2 yong4 dai4 wai4 tao4', 'no hace falta chaqueta', 'you do not need a jacket')], '。'),
+  extraSun: () => sent([T('太陽不大', 'tai4 yang2 bu2 da4', 'el sol no es fuerte', 'the sun is not strong'), C, T('不用擦防曬乳', 'bu2 yong4 ca1 fang2 shai4 ru3', 'no hace falta protector solar', 'you do not need sunscreen')], '。'),
+  extraBoots: () => sent([T('今天不會下雨', 'jin1 tian1 bu2 hui4 xia4 yu3', 'hoy no va a llover', 'it will not rain today'), C, T('不用穿雨鞋', 'bu2 yong4 chuan1 yu3 xie2', 'no hacen falta botas de lluvia', 'you do not need rain boots')], '。'),
   tooThick: () => sent([T('不用穿這麼厚', 'bu2 yong4 chuan1 zhe4 me5 hou4', 'no hace falta abrigarse tanto', 'you do not need to wear so thick')], '。')
 };
 const MOOD_OF = {cold:'cold', legsCold:'cold', feetCold:'cold', needScarf:'cold', hot:'hot', legsHot:'hot', noScarf:'hot', tooThick:'hot', sun:'hot', needRain:'wet', needRaincoat:'wet', feetWet:'wet', typhoonUmb:'wet'};
@@ -414,13 +471,17 @@ const BASE_TYPES = [
   {name:'air',      make: () => mkP('overcast', rint(22, 26), null, true)},
   {name:'hotRain',  make: () => mkP('rainy', rint(28, 31))}
 ];
+const HOTSKY = () => pick(['sunny', 'sunny', 'cloudy']);   // 熱天不一定有大太陽，要聽有沒有說「太陽很大」
 const SWING_TYPES = [
-  {name:'coldToHot',    make: () => [mkP('sunny', rint(10, 15), 'morning'), mkP('sunny', rint(27, 31), 'afternoon')]},
+  {name:'coldToHot',    make: () => [mkP('sunny', rint(11, 15), 'morning'), mkP(HOTSKY(), rint(28, 31), 'afternoon')]},
   {name:'coldToRain',   make: () => [mkP(pick(['sunny', 'cloudy']), rint(11, 15), 'morning'), mkP('rainy', rint(16, 19), 'afternoon')]},
   {name:'warmToRain',   make: () => [mkP('sunny', rint(24, 26), 'morning'), mkP('rainy', rint(21, 23), 'afternoon')]},
-  {name:'rainToHot',    make: () => [mkP('rainy', rint(24, 26), 'morning'), mkP('sunny', rint(30, 32), 'afternoon')]},
-  {name:'hotToRain',    make: () => [mkP('sunny', rint(29, 32), 'afternoon'), mkP('rainy', rint(24, 26), 'evening')]},
-  {name:'coolEvening',  make: () => [mkP('cloudy', rint(22, 24), 'afternoon'), mkP('overcast', rint(13, 15), 'evening')]}
+  {name:'rainToHot',    make: () => [mkP('rainy', rint(24, 26), 'morning'), mkP(HOTSKY(), rint(30, 32), 'afternoon')]},
+  {name:'hotToRain',    make: () => [mkP(HOTSKY(), rint(29, 32), 'afternoon'), mkP('rainy', rint(24, 26), 'evening')]},
+  {name:'coolEvening',  make: () => [mkP('cloudy', rint(22, 24), 'afternoon'), mkP('overcast', rint(13, 15), 'evening')]},
+  {name:'coldAllDay',   make: () => [mkP('overcast', rint(7, 10), 'morning'), mkP('cloudy', rint(12, 15), 'afternoon')]},
+  {name:'rainToCold',   make: () => [mkP('rainy', rint(14, 17), 'afternoon'), mkP('overcast', rint(8, 10), 'evening')]},
+  {name:'hotAllDay',    make: () => [mkP(HOTSKY(), rint(28, 30), 'morning'), mkP(HOTSKY(), rint(32, 34), 'afternoon')]}
 ];
 const FORMATS = ['news', 'phone', 'push', 'friend'];
 function genScenario(level, fmt, avoidName){
@@ -429,6 +490,7 @@ function genScenario(level, fmt, avoidName){
   const pool = level === 3 ? SWING_TYPES : BASE_TYPES;
   do { type = pick(pool); } while(type.name === avoidName && pool.length > 1);
   if(level === 3) periods = type.make(); else periods = [type.make()];
+  if(level === 1) periods.forEach(p => { if(feelKey(p.t) === 'cool') p.t = Math.max(p.t, 19); });   // 第一關只說「涼爽」，不能用 16～18 度的標準要求多穿
   return {level, day, fmt, type: type.name, periods};
 }
 
@@ -497,7 +559,7 @@ function buildPush(scn){
     return para(title, body);
   }
   if(kind === 'typhoon') body = L === 1 ? sent([STORM, C, T('傘會壞掉', 'san3 hui4 huai4 diao4', 'el paraguas se romperá', 'an umbrella will break'), C, T('請穿雨衣', 'qing3 chuan1 yu3 yi1', 'ponte impermeable', 'please wear a raincoat')], '。') : sent([STORM, C, PROB(p.prob)], '。');
-  else if(kind === 'rain') body = L === 1 ? sent([d, T('會下大雨', 'hui4 xia4 da4 yu3', 'va a llover mucho', 'it is going to rain heavily'), C, T('出門請帶傘', 'chu1 men2 qing3 dai4 san3', 'al salir, lleva paraguas', 'bring an umbrella when you go out')], '。') : sent([PROB(p.prob), C, TEMP(p.t)], '。');
+  else if(kind === 'rain') body = L === 1 ? para(sent([d, T('會下大雨', 'hui4 xia4 da4 yu3', 'va a llover mucho', 'it is going to rain heavily'), C, feelPart(p.t)], '。'), sent([T('出門請帶傘', 'chu1 men2 qing3 dai4 san3', 'al salir, lleva paraguas', 'bring an umbrella when you go out')], '。')) : sent([PROB(p.prob), C, TEMP(p.t)], '。');
   else if(kind === 'cold') body = L === 1 ? sent([d, feelPart(p.t), C, T('請注意保暖', 'qing3 zhu4 yi4 bao3 nuan3', 'abrígate bien', 'keep warm')], '。') : sent([T('氣溫降到', 'qi4 wen1 jiang4 dao4', 'la temperatura baja a', 'the temperature drops to'), N(p.t), DEG], '。');
   else if(kind === 'hot') body = L === 1 ? sent([d, feelPart(p.t), C, T('請注意防曬', 'qing3 zhu4 yi4 fang2 shai4', 'protégete del sol', 'protect yourself from the sun')], '。') : sent([TEMP(p.t), C, T('請注意防曬', 'qing3 zhu4 yi4 fang2 shai4', 'protégete del sol', 'protect yourself from the sun')], '。');
   else if(kind === 'air') body = para(sent([T('空氣不好', 'kong1 qi4 bu4 hao3', 'el aire está contaminado', 'the air is bad'), C, T('請戴口罩', 'qing3 dai4 kou3 zhao4', 'ponte mascarilla', 'please wear a mask')], '。'), L === 2 ? sent([TEMP(p.t)], '。') : null);
@@ -513,7 +575,7 @@ function buildFriend(scn){
   if(L === 1){
     let s1;
     if(p.sky === 'typhoon') s1 = sent([T('外面有颱風', 'wai4 mian4 you3 tai2 feng1', 'afuera hay tifón', 'there is a typhoon outside'), OH], '！');
-    else if(p.sky === 'rainy') s1 = sent([T('外面在下雨', 'wai4 mian4 zai4 xia4 yu3', 'afuera está lloviendo', 'it is raining outside'), OH], '！');
+    else if(p.sky === 'rainy') s1 = sent([T('外面在下雨', 'wai4 mian4 zai4 xia4 yu3', 'afuera está lloviendo', 'it is raining outside'), C, feelPart(p.t, true), OH], '！');
     else if(p.air) s1 = sent([T('空氣不太好', 'kong1 qi4 bu2 tai4 hao3', 'el aire no está muy bien', 'the air is not so good'), OH], '！');
     else if(feelKey(p.t) === 'warm') s1 = sent([d, feelPart(p.t, true), C, T('很舒服', 'hen3 shu1 fu2', 'se está muy a gusto', 'it is very comfortable')], '！');
     else s1 = sent([d, feelPart(p.t, true), OH], '！');
@@ -532,7 +594,14 @@ function buildFriend(scn){
   return para(sent([PERIOD[ps[0].when], m[0], C, PERIOD[ps[1].when], m[1], OH], '！'), sent([d, N(ps[0].t), DEG, C, N(ps[1].t), DEG], '。'));
 }
 const BUILDERS = {news: buildNews, phone: buildPhone, push: buildPush, friend: buildFriend};
-function say(scn){ return BUILDERS[scn.fmt](scn); }
+const SUNBIG = T('太陽很大', 'tai4 yang2 hen3 da4', 'el sol es fuerte', 'the sun is strong');
+function say(scn){
+  const ph = BUILDERS[scn.fmt](scn), zh = ph.segs.map(s => s.zh).join('');
+  // 要防曬的題目，句子裡一定要聽得到線索（晴天／太陽很大／防曬），不能只說溫度
+  if(!analyze(scn).sun || /晴|太陽|防曬/.test(zh)) return ph;
+  const p = scn.periods.filter(x => x.sky === 'sunny' && x.t >= 28).pop(), fr = scn.fmt === 'friend';
+  return para(ph, sent([p.when ? PERIOD[p.when] : null, SUNBIG, fr ? OH : null], fr ? '！' : '。'));
+}
 
 /* ---------- 找一組正確的穿法（答錯兩次時示範）---------- */
 function subsets(arr, maxN){
@@ -549,7 +618,7 @@ function allSolutions(scn){
   return out;
 }
 function solve(scn){
-  const all = allSolutions(scn); if(!all.length) return null;
+  const all = allSolutions(scn).filter(o => !extras(o, scn).length); if(!all.length) return null;
   const min = Math.min(...all.map(o => o.acc.length + (o.outer ? 1 : 0)));
   return pick(all.filter(o => o.acc.length + (o.outer ? 1 : 0) <= min + 1));
 }
@@ -615,7 +684,7 @@ const UI = {
   slow:['慢','Lenta','Slow'], normal:['正常','Normal','Normal'], fast:['快','Rápida','Fast'],
   restart:['重新開始','Reiniciar','Restart'], answer:['參考穿法','Una forma correcta','A correct outfit'], pts:['分','pts','pts'],
   fNews:['新聞氣象','Noticiero del tiempo','Weather news'], fPhone:['手機提醒','Aviso del móvil','Phone reminder'], fPush:['推播','Notificación push','Push alert'], fFriend:['訊息','Mensaje','Message'],
-  from:['來自','De','From']
+  from:['來自','De','From'], review:['複習','Repaso','Review']
 };
 const FMT_LABEL = {news:[['新聞氣象','xin1 wen2 qi4 xiang4'], 'fNews'], phone:[['手機提醒','shou3 ji1 ti2 xing3'], 'fPhone'], push:[['推播','tui1 bo1'], 'fPush'], friend:[['親友訊息','qin1 you3 xun4 xi2'], 'fFriend']};
 const T_ES = {fNews:'Noticiero del tiempo', fPhone:'Aviso del móvil', fPush:'Notificación push', fFriend:'Mensaje de un familiar o amigo'};
@@ -646,125 +715,181 @@ const transOf = ph => Settings.lang === 'es' ? ph.es : Settings.lang === 'en' ? 
 function itemName(id){ const it = ITEMS[id]; return rubyZh(it.zh, it.py.split(' ')); }
 function itemTr(id){ const it = ITEMS[id]; return Settings.lang === 'es' ? it.es : Settings.lang === 'en' ? it.en : ''; }
 
-/* ---------- 圖：角色與衣物（用程式畫）---------- */
-const SK = '#efd3b8', SH = '#dfbb9d', INK = '#3b3733';
+/* ---------- 圖：角色與衣物（用程式畫；2026-12-25 重畫：漸層、布料紋理、皺褶、車線）----------
+   座標：角色 200×322，光從左上（窗戶那一側）來。漸層與紋理集中放在頁面最前面的 #artDefs。 */
+const SK = '#f0d2b6', SH = '#d9ae8e', INK = '#3b3733';
 const mir = s => '<g transform="translate(200,0) scale(-1,1)">' + s + '</g>';
 const pair = s => s + mir(s);
-const shade = (d, o) => '<path d="' + d + '" fill="#000" opacity="' + (o || .07) + '"/>';
-function topShirt(c, d, sl, cuff){
-  const arm = `<path d="M68,90 L50,93 Q44,95 44,102 L46,${sl-4} Q46,${sl} 52,${sl} L66,${sl} L69,104 Z" fill="${c}"/>`
-    + (cuff ? `<path d="M46,${sl-9} H67 V${sl} H52 Q46,${sl} 46,${sl-4} Z" fill="${d}"/><path d="M50,${sl-8} v8 M54,${sl-8} v8 M58,${sl-8} v8 M62,${sl-8} v8" stroke="#000" stroke-opacity=".12" stroke-width="1"/>`
-           : `<path d="M46,${sl-8} L67,${sl-12} V${sl-3} Q60,${sl} 52,${sl} Q46,${sl} 46,${sl-4} Z" fill="${d}"/>`)
-    + shade('M44,102 Q44,95 50,93 L56,100 L52,' + (sl-10) + ' Z', .06);
-  return pair(arm) + `<path d="M84,86 Q66,88 66,104 L66,176 Q66,182 72,182 L128,182 Q134,182 134,176 L134,104 Q134,88 116,86 Z" fill="${c}"/>`
-    + shade('M122,90 Q134,94 134,106 V176 Q134,182 128,182 H116 Z');
-}
-const LAYER = {
-  tee: () => topShirt('#9db4c0', '#86a0ae', 126, false)
-    + '<path d="M68,174 H132" stroke="#86a0ae" stroke-width="1.6" stroke-dasharray="3 2"/><path d="M85,86 Q100,106 115,86" fill="none" stroke="#7f98a6" stroke-width="4.5" stroke-linecap="round"/><path d="M88,98 q12,6 24,0" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.4"/><path d="M100,100 V176" stroke="#000" stroke-opacity=".05" stroke-width="1"/>',
-  long: () => topShirt('#c8927c', '#ad7a66', 172, true)
-    + '<path d="M68,174 H132" stroke="#ad7a66" stroke-width="1.6" stroke-dasharray="3 2"/><path d="M85,86 Q100,106 115,86" fill="none" stroke="#a87662" stroke-width="4.5" stroke-linecap="round"/><path d="M60,120 q4,4 0,10 M140,120 q-4,4 0,10" stroke="#ad7a66" stroke-width="1.3" fill="none"/>',
-  tank: () => '<path d="M76,86 L88,86 Q100,106 112,86 L124,86 Q130,100 128,116 L132,176 Q132,182 126,182 H74 Q68,182 68,176 L72,116 Q70,100 76,86 Z" fill="#dcc99f"/>'
-    + shade('M120,90 Q130,100 128,116 L132,176 Q132,182 126,182 H116 Z') + '<path d="M88,86 Q100,106 112,86" fill="none" stroke="#c3b085" stroke-width="2.5"/><path d="M69,176 H131" stroke="#c3b085" stroke-width="1.6" stroke-dasharray="3 2"/>',
-  sweater: () => topShirt('#a7b59a', '#8e9d82', 172, true)
-    + '<path d="M64,170 Q64,182 72,184 H128 Q136,182 136,170 V176 H64Z" fill="#8e9d82"/><path d="M70,176 v6 M76,176 v7 M82,176 v7 M88,176 v7 M94,176 v7 M100,176 v7 M106,176 v7 M112,176 v7 M118,176 v7 M124,176 v7 M130,176 v6" stroke="#000" stroke-opacity=".13" stroke-width="1"/>'
-    + '<path d="M84,80 Q100,74 116,80 L116,92 Q100,100 84,92 Z" fill="#8e9d82"/><path d="M86,86 q14,8 28,0" stroke="#000" stroke-opacity=".12" fill="none" stroke-width="1.2"/><g fill="none" stroke="#8e9d82" stroke-width="2" stroke-linecap="round"><path d="M92,112 q-6,8 0,16 q6,8 0,16 M100,112 q-6,8 0,16 q6,8 0,16 M108,112 q-6,8 0,16 q6,8 0,16"/></g>',
-  jacket: () => pair(`<path d="M64,88 L46,92 Q40,94 40,102 L42,168 Q42,175 49,175 L65,175 L68,104 Z" fill="#5f7487"/><path d="M42,166 H66 V176 H49 Q42,176 42,170Z" fill="#4d6073"/>`)
-    + '<path d="M82,84 Q62,86 62,104 L62,182 Q62,190 70,190 L130,190 Q138,190 138,182 L138,104 Q138,86 118,84 Z" fill="#5f7487"/>'
-    + shade('M126,88 Q138,92 138,106 V182 Q138,190 130,190 H118 Z', .09)
-    + '<path d="M100,98 V190" stroke="#3d4d5e" stroke-width="2.4"/><path d="M97,98 h6 M97,108 h6" stroke="#3d4d5e" stroke-width="1"/><rect x="97" y="108" width="6" height="10" rx="2" fill="#c9ced2"/>'
-    + '<path d="M80,83 L100,106 L120,83 L124,92 L100,112 L76,92 Z" fill="#4d6073"/><path d="M80,83 Q100,94 120,83" fill="none" stroke="#3d4d5e" stroke-width="2"/>'
-    + '<path d="M70,150 h16 M114,150 h16" stroke="#46576a" stroke-width="2.4" stroke-linecap="round"/><path d="M62,184 H138" stroke="#4d6073" stroke-width="4"/>',
-  coat: () => pair(`<path d="M62,86 L42,90 Q36,92 36,100 L38,176 Q38,184 46,184 L62,184 L68,104 Z" fill="#74604f"/><path d="M38,172 H64 V184 H46 Q38,184 38,178Z" fill="#5f4d3f"/>`)
-    + '<path d="M80,80 Q58,82 58,104 L58,214 Q58,222 66,222 H134 Q142,222 142,214 V104 Q142,82 120,80 Z" fill="#74604f"/>'
-    + shade('M128,86 Q142,90 142,106 V214 Q142,222 134,222 H120 Z', .1)
-    + '<path d="M100,104 V222" stroke="#5d4b3d" stroke-width="2"/><path d="M80,78 L100,112 L88,84 Z" fill="#5d4b3d"/><path d="M80,76 L102,118 L74,100 L68,86 Z" fill="#5d4b3d"/><path d="M120,76 L98,118 L126,100 L132,86 Z" fill="#6a5646"/>'
-    + '<g fill="#3f3228"><circle cx="93" cy="140" r="3"/><circle cx="107" cy="140" r="3"/><circle cx="93" cy="168" r="3"/><circle cx="107" cy="168" r="3"/><circle cx="93" cy="196" r="3"/><circle cx="107" cy="196" r="3"/></g>'
-    + '<g fill="none" stroke="#5d4b3d" stroke-width="2"><path d="M66,170 h22 M112,170 h22"/><rect x="66" y="164" width="22" height="3" fill="#5d4b3d" stroke="none"/></g>',
-  raincoat: () => pair(`<path d="M62,86 L46,90 Q40,92 40,100 L42,172 Q42,180 49,180 L64,180 L68,104 Z" fill="#e2b94c"/><path d="M42,168 H66 V180 H49 Q42,180 42,174Z" fill="#c99f33"/>`)
-    + '<path d="M80,82 Q58,84 58,104 L58,216 Q58,222 64,222 H136 Q142,222 142,216 V104 Q142,84 120,82 Z" fill="#e2b94c"/>'
-    + shade('M128,88 Q142,92 142,106 V216 Q142,222 136,222 H122 Z', .1)
-    + '<path d="M100,92 V222" stroke="#c99f33" stroke-width="2.4"/><g fill="#b78c25"><circle cx="106" cy="112" r="3.2"/><circle cx="106" cy="138" r="3.2"/><circle cx="106" cy="164" r="3.2"/><circle cx="106" cy="190" r="3.2"/></g>'
-    + '<g fill="#d3a93b" stroke="#c99f33" stroke-width="2"><path d="M64,166 h26 v26 q-13,5 -26,0 z"/><path d="M110,166 h26 v26 q-13,5 -26,0 z"/></g><path d="M64,172 h26 M110,172 h26" stroke="#c99f33" stroke-width="2"/><path d="M58,206 H142" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>'
-    + '<path d="M70,98 q-6,16 -4,40" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>',
-  shorts: () => '<g fill="#7f8f78"><path d="M73,170 H100.5 L99.5,222 Q99.5,226 95,226 H77 Q72,226 72,221 Z"/><path d="M127,170 H99.5 L100.5,222 Q100.5,226 105,226 H123 Q128,226 128,221 Z"/></g>'
-    + shade('M112,172 H127 L128,221 Q128,226 123,226 H112 Z') + '<path d="M72,216 H100 M100,216 H128" stroke="#6c7a66" stroke-width="5"/><rect x="73" y="166" width="54" height="10" rx="3" fill="#6c7a66"/><path d="M100,170 V190" stroke="#5d6a58" stroke-width="1.6"/><circle cx="100" cy="171" r="1.8" fill="#dcd6c4"/><path d="M78,178 q4,12 14,12" fill="none" stroke="#5d6a58" stroke-width="1.5"/><path d="M122,178 q-4,12 -14,12" fill="none" stroke="#5d6a58" stroke-width="1.5"/>',
-  pants: () => '<g fill="#4d5968"><path d="M73,170 H100.5 L99.5,292 Q99.5,297 95,297 H78 Q72,297 72,291 Z"/><path d="M127,170 H99.5 L100.5,292 Q100.5,297 105,297 H122 Q128,297 128,291 Z"/></g>'
-    + shade('M112,172 H127 L128,291 Q128,297 122,297 H112 Z', .1) + '<path d="M72,284 H99.5 M100.5,284 H128" stroke="#3f4a58" stroke-width="9"/><path d="M72,288 H99.5 M100.5,288 H128" stroke="#fff" stroke-opacity=".12" stroke-width="1"/>'
-    + '<rect x="73" y="166" width="54" height="10" rx="3" fill="#3f4a58"/><path d="M100,170 V192" stroke="#39424f" stroke-width="1.6"/><circle cx="100" cy="171" r="1.8" fill="#c9ced2"/><path d="M78,178 q4,14 14,14" fill="none" stroke="#39424f" stroke-width="1.5"/><path d="M122,178 q-4,14 -14,14" fill="none" stroke="#39424f" stroke-width="1.5"/><path d="M87,200 V282 M113,200 V282" stroke="#000" stroke-opacity=".08" stroke-width="1.4"/><path d="M80,238 q7,3 14,0 M106,238 q7,3 14,0" stroke="#000" stroke-opacity=".1" fill="none" stroke-width="1.2"/>',
-  skirt: () => '<path d="M74,168 H126 L144,236 Q100,250 56,236 Z" fill="#b87b6f"/>'
-    + shade('M112,170 H126 L144,236 Q128,242 114,244 Z', .1) + '<g stroke="#a06a5f" stroke-width="1.8" fill="none"><path d="M84,176 L72,240 M94,176 L88,244 M106,176 L112,244 M116,176 L128,242"/></g><rect x="73" y="165" width="54" height="10" rx="3" fill="#a06a5f"/><circle cx="100" cy="170" r="2.2" fill="#e8d7b8"/><path d="M60,232 Q100,246 140,232" stroke="#fff" stroke-opacity=".25" fill="none" stroke-width="1.4"/>',
-  sneakers: () => {
-    const s = `<path d="M70,291 H98 Q100,291 100,294 V304 Q100,309 95,309 H73 Q67,309 67,303 Q67,295 70,291 Z" fill="#f4efe6" stroke="${INK}" stroke-width="1.5"/><path d="M68,300 Q82,292 99,300" fill="none" stroke="#c9c0ad" stroke-width="1.6"/><path d="M78,293 h12 M77,297 h14" stroke="#9c9486" stroke-width="1.6" stroke-linecap="round"/><rect x="66" y="304" width="35" height="6" rx="3" fill="#d9d1c1" stroke="${INK}" stroke-width="1.3"/><path d="M84,291 L84,296" stroke="#7d93a0" stroke-width="3" stroke-linecap="round"/>`;
-    return pair(s);
-  },
-  sandals: () => pair(`<rect x="69" y="302" width="31" height="7" rx="3.5" fill="#8a6a45"/><rect x="69" y="300" width="31" height="3" rx="1.5" fill="#a98959"/><path d="M75,301 Q85,288 95,301" fill="none" stroke="#b58a58" stroke-width="3.6" stroke-linecap="round"/><path d="M80,301 V294 M90,301 V294" stroke="#b58a58" stroke-width="2.4"/><circle cx="84.5" cy="293" r="1.6" fill="#e6c68e"/>`),
-  slippers: () => pair(`<path d="M67,303 Q67,300 71,300 H98 Q101,300 101,303 V306 Q101,310 97,310 H71 Q67,310 67,306 Z" fill="#5d818f"/><path d="M70,301 Q84,284 98,301 Z" fill="#7aa3b1"/><path d="M76,297 Q84,290 92,297" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/>`),
-  boots: () => pair(`<path d="M72,254 H100 V300 Q100,309 94,309 H74 Q67,309 67,302 V298 Q72,296 72,288 Z" fill="#dcb445"/><path d="M72,254 H100 V266 H72 Z" fill="#c99f33"/><path d="M77,272 V300" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/><path d="M66,302 H101 V309 Q101,311 98,311 H69 Q66,311 66,308Z" fill="${INK}"/>`),
-  umbrella: () => '<path d="M160,40 L150,176" stroke="#5a5048" stroke-width="3" fill="none"/><path d="M150,176 q0,11 -9,8" stroke="#5a5048" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
-    + '<path d="M106,72 Q112,24 160,24 Q208,24 214,72 Q198,62 187,72 Q173,62 160,72 Q147,62 133,72 Q122,62 106,72 Z" fill="#5d7f93"/>'
-    + '<path d="M160,24 Q150,40 133,72 Q147,62 160,72 Z" fill="#4e6e81"/><path d="M160,24 Q170,40 187,72 Q173,62 160,72 Z" fill="#4e6e81"/>'
-    + '<path d="M160,24 L106,72 M160,24 L133,72 M160,24 L187,72 M160,24 L214,72" stroke="#3f5c6d" stroke-width="1.4" fill="none"/><path d="M122,48 Q134,34 148,30" stroke="#fff" stroke-opacity=".4" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="158.5" y="14" width="3" height="12" rx="1.5" fill="#5a5048"/>',
-  hat: () => '<ellipse cx="100" cy="41" rx="42" ry="9" fill="#b8a47a"/><ellipse cx="100" cy="39" rx="40" ry="7.5" fill="#cdbb92"/><path d="M76,40 Q76,10 100,10 Q124,10 124,40 Q100,46 76,40 Z" fill="#d6c59d"/><path d="M76,36 Q100,43 124,36 L124,31 Q100,38 76,31 Z" fill="#b0584a"/><g stroke="#b3a176" stroke-width="1.1" opacity=".8" fill="none"><path d="M84,14 Q82,26 80,34 M92,11 Q91,24 90,38 M100,10 V40 M108,11 Q109,24 110,38 M116,14 Q118,26 120,34"/><path d="M62,41 Q100,50 138,41" /></g><path d="M86,17 Q96,10 106,12" stroke="#fff" stroke-opacity=".4" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
-  scarf: () => '<path d="M78,80 Q100,96 122,80 L125,92 Q100,110 75,92 Z" fill="#b0584a"/><path d="M82,84 Q100,97 118,84" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.6"/>'
-    + '<path d="M104,98 L122,94 L124,134 L106,138 Z" fill="#9b4a3d"/><path d="M106,112 L123,108 M106,122 L124,118" stroke="#e6d3b8" stroke-width="3"/><path d="M107,138 v6 M112,137 v7 M117,136 v7 M122,135 v6" stroke="#9b4a3d" stroke-width="2" stroke-linecap="round"/>',
-  gloves: () => pair('<path d="M50,164 H66 V173 H50 Z" fill="#8f453a"/><path d="M53,164 v9 M57,164 v9 M61,164 v9" stroke="#fff" stroke-opacity=".18"/><path d="M50,172 H66 Q69,176 68,183 Q66,191 58,191 Q50,191 48,183 Q47,176 50,172 Z" fill="#b0584a"/><ellipse cx="68" cy="178" rx="3.2" ry="6" transform="rotate(-15 68 178)" fill="#b0584a"/><path d="M54,182 v6 M58,183 v7 M62,182 v6" stroke="#8f453a" stroke-width="1.2" stroke-linecap="round"/>'),
-  mask: () => '<path d="M84,59 Q100,55 116,59 V71 Q100,79 84,71 Z" fill="#f4f4f0" stroke="#bdbdb6" stroke-width="1.5"/><path d="M85,63 Q100,67 115,63 M85,67 Q100,71 115,67" stroke="#d6d6cf" stroke-width="1.4" fill="none"/><path d="M84,61 Q75,58 74,53 M116,61 Q125,58 126,53" stroke="#bdbdb6" stroke-width="1.5" fill="none"/><path d="M90,59 Q100,57 110,59" stroke="#9a9a94" stroke-width="1.2" fill="none"/>',
-  shades: () => '<g fill="#2d2a27"><path d="M81,46 H98 V53 Q98,58 92,58 H87 Q81,58 81,52 Z"/><path d="M119,46 H102 V53 Q102,58 108,58 H113 Q119,58 119,52 Z"/></g><path d="M98,49 Q100,47 102,49 M81,48 L74,46 M119,48 L126,46" stroke="#2d2a27" stroke-width="2" fill="none"/><path d="M84,49 l5,0 M105,49 l5,0" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>',
-  sunscreen: () => '<rect x="48" y="158" width="20" height="34" rx="6" fill="#f4efe6" stroke="#a89e86" stroke-width="1.5"/><rect x="52" y="149" width="12" height="11" rx="2.5" fill="#7d8a73"/><rect x="55" y="145" width="6" height="5" rx="1.5" fill="#6a7660"/><circle cx="58" cy="173" r="5" fill="#e6c36a"/><path d="M58,165 v-2 M58,181 v2 M50.5,173 h-2 M65.5,173 h2" stroke="#e6c36a" stroke-width="1.4" stroke-linecap="round"/><path d="M52,184 h12" stroke="#c9c0ad" stroke-width="1.4"/>'
+const FAB = {   // 名稱: [亮, 中, 暗, 邊線]
+  tee:['#b9ced8','#9db7c4','#7c98a7','#64808f'], long:['#dcab95','#c98f78','#a87360','#8d5d4c'], tank:['#efe0bb','#dfcb9e','#bfa978','#a08b5e'],
+  knit:['#bfcbb1','#a6b597','#84957a','#6b7b62'], jacket:['#7d94a8','#60778b','#465a6c','#374857'], coat:['#94796a','#765d4d','#574237','#433228'],
+  rain:['#f3d477','#e3b944','#bf9227','#997319'], shorts:['#9aab91','#7f9076','#62725b','#4f5e49'], denim:['#7389a0','#566b83','#3c4e63','#2e3d4f'],
+  skirt:['#d59a8c','#bb7b6d','#965b4f','#7c483e'], red:['#cc7565','#b0584a','#873e33','#6e3027'], navy:['#8fb0c3','#6188a0','#426478','#31505f'],
+  straw:['#ecdcb0','#d8c393','#b39b66','#94804f'], skin:['#f8e0c8','#f0d2b6','#dcb393','#c4977a'], hair:['#5d4d43','#3d332d','#28201c','#1f1916'],
+  white:['#ffffff','#f3efe7','#d5cdbf','#a9a08f'], wood:['#dcc79c','#c9b182','#a68c5c','#87704a'], leather:['#c0925f','#9c7144','#73502d','#5a3e23'], teal:['#93bac7','#6b98a7','#49717f','#395a66'], under:['#fbf8f1','#ece6da','#cfc6b5','#b8ae9b']
 };
-const ICON_VB = {tee:'38 80 124 108', long:'38 80 124 108', tank:'60 80 80 108', sweater:'38 76 124 114', jacket:'32 76 136 120', coat:'28 70 144 156', raincoat:'32 78 136 148',
-  shorts:'64 162 72 70', pants:'64 162 72 142', skirt:'50 160 100 94', sneakers:'60 284 80 30', sandals:'60 284 80 30', slippers:'60 280 80 34', boots:'60 250 80 66',
-  umbrella:'100 8 120 184', hat:'54 6 92 48', scarf:'70 72 60 76', gloves:'44 160 112 36', mask:'66 48 68 34', shades:'66 38 68 28', sunscreen:'38 140 40 58'};
+const F = k => 'url(#g-' + k + ')', LN = k => FAB[k][3];
+const DEFS = Object.keys(FAB).map(k => '<linearGradient id="g-' + k + '" x1="0" y1="0" x2="1" y2=".28"><stop offset="0" stop-color="' + FAB[k][0] + '"/><stop offset=".45" stop-color="' + FAB[k][1] + '"/><stop offset="1" stop-color="' + FAB[k][2] + '"/></linearGradient>').join('')
+  + '<pattern id="p-knit" width="6" height="5" patternUnits="userSpaceOnUse"><path d="M0 1L3 4L6 1" fill="none" stroke="#3f4c38" stroke-opacity=".28" stroke-width="1.1"/></pattern>'
+  + '<pattern id="p-twill" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 3L3 0" stroke="#fff" stroke-opacity=".17" stroke-width=".7"/></pattern>'
+  + '<pattern id="p-wool" width="8" height="6" patternUnits="userSpaceOnUse"><path d="M0 0L4 6M8 0L4 6" stroke="#fff" stroke-opacity=".11" stroke-width=".9"/><path d="M2 0L4 3L6 0" fill="none" stroke="#000" stroke-opacity=".12" stroke-width=".8"/></pattern>'
+  + '<pattern id="p-rib" width="3.4" height="6" patternUnits="userSpaceOnUse"><path d="M1 0V6" stroke="#000" stroke-opacity=".2" stroke-width="1"/><path d="M2.4 0V6" stroke="#fff" stroke-opacity=".16" stroke-width=".7"/></pattern>'
+  + '<pattern id="p-straw" width="5" height="4" patternUnits="userSpaceOnUse"><path d="M0 1H2.5M2.5 3H5" stroke="#7d693c" stroke-opacity=".45" stroke-width=".8"/><path d="M2.5 1H5M0 3H2.5" stroke="#fff" stroke-opacity=".3" stroke-width=".7"/></pattern>'
+  + '<pattern id="p-jersey" width="2.4" height="2.4" patternUnits="userSpaceOnUse"><path d="M.6 0V2.4" stroke="#fff" stroke-opacity=".1" stroke-width=".6"/></pattern>'
+  + '<radialGradient id="r-cheek"><stop offset="0" stop-color="#e58f80" stop-opacity=".6"/><stop offset="1" stop-color="#e58f80" stop-opacity="0"/></radialGradient>'
+  + '<radialGradient id="r-cold"><stop offset="0" stop-color="#7fb0d4" stop-opacity=".75"/><stop offset="1" stop-color="#7fb0d4" stop-opacity="0"/></radialGradient>'
+  + '<radialGradient id="r-face" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fae4ce"/><stop offset=".6" stop-color="#f0d2b6"/><stop offset="1" stop-color="#dfb797"/></radialGradient>'
+  + '<radialGradient id="r-iris" cx=".5" cy=".7" r=".7"><stop offset="0" stop-color="#8a5f3d"/><stop offset="1" stop-color="#38261b"/></radialGradient>'
+  + '<radialGradient id="r-sun" cx=".38" cy=".35" r=".8"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#f4c94f"/><stop offset="1" stop-color="#e2a32f"/></radialGradient>'
+  + '<radialGradient id="r-glow"><stop offset=".35" stop-color="#ffe48f" stop-opacity=".75"/><stop offset="1" stop-color="#ffe48f" stop-opacity="0"/></radialGradient>'
+  + '<radialGradient id="r-shadow"><stop offset="0" stop-color="#5b4a2e" stop-opacity=".5"/><stop offset="1" stop-color="#5b4a2e" stop-opacity="0"/></radialGradient>'
+  + '<linearGradient id="g-lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6f5a4a"/><stop offset=".5" stop-color="#3a2f28"/><stop offset="1" stop-color="#1f1a17"/></linearGradient>'
+  + [['cw','#ffffff','#cfd9df'],['cg','#d3dade','#94a1a8'],['cd','#9fadb5','#647680'],['cs','#6d7d87','#3d4b54']].map(c => '<linearGradient id="' + c[0] + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[2] + '"/></linearGradient>').join('')
+  + [['sky-sunny','#8fc3e0','#e6f2f5'],['sky-cloudy','#a9cbdd','#e9f0f1'],['sky-overcast','#a5b1b7','#d6dbdb'],['sky-rainy','#71838e','#b2bfc4'],['sky-typhoon','#44525d','#8b989f'],['wallg','#f5eddd','#e9dec8'],['floorg','#dcc79e','#c4aa7a'],['curt','#c6d1bd','#93a589']].map(c => '<linearGradient id="' + c[0] + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[2] + '"/></linearGradient>').join('')
+  + '<linearGradient id="g-drop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9dcf0"/><stop offset="1" stop-color="#5a9ac4"/></linearGradient>'
+  + '<linearGradient id="g-light" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6d6" stop-opacity=".6"/><stop offset="1" stop-color="#fff6d6" stop-opacity="0"/></linearGradient>';
+(() => { const d = document.createElement('div'); d.id = 'artDefs'; d.setAttribute('aria-hidden', 'true'); d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'; d.innerHTML = '<svg width="0" height="0"><defs>' + DEFS + '</defs></svg>'; document.body.insertBefore(d, document.body.firstChild); })();
+/* 一塊布：漸層底＋紋理＋邊線 */
+const cloth = (d, k, tex) => '<path d="' + d + '" fill="' + F(k) + '"/>' + (tex ? '<path d="' + d + '" fill="url(#p-' + tex + ')"/>' : '') + '<path d="' + d + '" fill="none" stroke="' + LN(k) + '" stroke-width="1.1" stroke-linejoin="round"/>';
+const line = (d, c, w, o) => '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + (w || 1) + '" stroke-linecap="round" stroke-linejoin="round"' + (o ? ' opacity="' + o + '"' : '') + '/>';
+const fold = d => line(d, '#000', 1.5, .13), glint = d => line(d, '#fff', 1.7, .32);
+const stitch = (d, c) => '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width=".9" stroke-dasharray="2.4 1.7"/>';
+const soft = d => '<path d="' + d + '" fill="#000" opacity=".09"/>';
+const button = (x, y, c, r) => '<circle cx="' + x + '" cy="' + (y + .8) + '" r="' + r + '" fill="#000" opacity=".25"/><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '"/><circle cx="' + x + '" cy="' + y + '" r="' + (r * .62) + '" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width=".6"/><circle cx="' + (x - r * .28) + '" cy="' + y + '" r=".5" fill="#1d1712"/><circle cx="' + (x + r * .28) + '" cy="' + y + '" r=".5" fill="#1d1712"/>';
+const TORSO = 'M82,85 C74,87 69,88 66,93 C64,104 67,116 67,130 C67,150 66,166 65,179 C84,185 116,185 135,179 C134,166 133,150 133,130 C133,116 136,104 134,93 C131,88 126,87 118,85 C112,97 88,97 82,85 Z';
+const SLEEVE_L = 'M71,88 C58,89 49,94 47,106 C45,126 46,150 47,171 C53,174 62,174 68,171 C67,150 68,132 70,114 Z';
+const SLEEVE_S = 'M71,88 C58,89 49,94 47,104 L43,126 C50,131 61,132 68,129 L70,112 Z';
+const LAYER = {
+  tee: () => pair(cloth(SLEEVE_S, 'tee', 'jersey') + stitch('M44.5,122.5 C51,127 61,128 68,125.5', '#5f7a89') + fold('M66,102 C62,108 58,110 53,111') + fold('M67,113 C63,117 60,118 56,118'))
+    + cloth(TORSO, 'tee', 'jersey') + soft('M120,88 C134,90 136,96 134,108 C132,130 134,160 135,179 C128,181 122,182 117,182.5 C122,150 124,120 120,88 Z')
+    + line('M82,85 C88,97 112,97 118,85', '#6d8998', 4.6) + line('M82.5,87 C89,99 111,99 117.5,87', '#fff', .8, .5) + stitch('M80,90 C88,102 112,102 120,90', '#5f7a89') + stitch('M66,175.5 C84,181.5 116,181.5 134,175.5', '#5f7a89')
+    + '<rect x="108" y="112" width="15" height="17" rx="1.5" fill="#000" opacity=".06"/>' + stitch('M108,112 V126 L115.5,130 L123,126 V112', '#5f7a89') + line('M108,112 H123', '#64808f', 1.3)
+    + fold('M71,150 C78,156 84,158 92,158') + fold('M129,140 C122,148 116,151 108,152') + fold('M72,166 C80,170 88,171 95,170') + glint('M73,99 C72,110 73,120 73,130'),
+  long: () => pair(cloth(SLEEVE_L, 'long', 'jersey') + '<path d="M47,162 C53,165 62,165 67.8,162 L68,171 C62,174 53,174 47,171 Z" fill="#96634f"/><path d="M47,162 C53,165 62,165 67.8,162 L68,171 C62,174 53,174 47,171 Z" fill="url(#p-rib)"/>' + fold('M66,128 C60,133 55,134 49,132') + fold('M66,136 C61,140 56,141 50,139') + fold('M66,104 C62,109 58,111 53,112'))
+    + cloth(TORSO, 'long', 'jersey') + soft('M120,88 C134,90 136,96 134,108 C132,130 134,160 135,179 C128,181 122,182 117,182.5 C122,150 124,120 120,88 Z')
+    + line('M82,85 C88,97 112,97 118,85', '#96634f', 4.6) + line('M100,95 V115', '#96634f', 5) + line('M100,95 V115', '#b98069', 3) + button(100, 101, '#f0e4d2', 1.7) + button(100, 110, '#f0e4d2', 1.7)
+    + stitch('M66,175.5 C84,181.5 116,181.5 134,175.5', '#8d5d4c') + fold('M70,146 C78,153 85,155 93,155') + fold('M130,136 C122,145 116,148 109,149') + fold('M72,164 C80,168 88,169 95,168') + glint('M73,99 C72,110 73,120 73,130'),
+  tank: () => { const d = 'M77,85 L88,85 C89,104 111,104 112,85 L123,85 C124,100 129,110 133,116 C133,140 134,160 135,179 C116,185 84,185 65,179 C66,160 67,140 67,116 C71,110 76,100 77,85 Z';
+    return cloth(d, 'tank', 'jersey') + soft('M121,92 C125,104 130,112 133,116 L135,179 C128,181 122,182 117,182.5 C122,150 124,120 121,92 Z')
+      + line('M88,85 C89,104 111,104 112,85', '#b39c69', 3) + line('M77,85 C76,100 71,110 67,116 M123,85 C124,100 129,110 133,116', '#b39c69', 2.6) + stitch('M85,88 C87,109 113,109 115,88', '#94804f') + stitch('M66,175.5 C84,181.5 116,181.5 134,175.5', '#94804f')
+      + fold('M71,148 C78,155 86,157 94,157') + fold('M129,138 C122,146 116,150 108,150') + glint('M74,120 C73,132 74,142 74,150'); },
+  sweater: () => pair(cloth('M71,87 C57,88 47,94 45,107 C43,126 44,148 45,166 C52,169 62,169 69,166 C68,148 69,132 71,114 Z', 'knit', 'knit') + '<path d="M46,163 C53,166 62,166 68,163 L67.5,174 C62,177 53,177 47.5,174 Z" fill="#83947a" stroke="#6b7b62"/><path d="M46,163 C53,166 62,166 68,163 L67.5,174 C62,177 53,177 47.5,174 Z" fill="url(#p-rib)"/>' + fold('M67,130 C61,136 55,137 47,135') + fold('M67,140 C62,144 56,145 48,143'))
+    + cloth('M80,84 C72,86 67,88 64,93 C62,106 65,118 65,132 C65,152 64,166 63,176 C84,181 116,181 137,176 C136,166 135,152 135,132 C135,118 138,106 136,93 C133,88 128,86 120,84 Z', 'knit', 'knit')
+    + soft('M122,88 C136,90 138,98 136,110 C134,130 136,158 137,176 C130,178 124,179 119,179 C124,150 126,120 122,88 Z')
+    + ['M88,100', 'M112,100'].map((m, i) => { const x = i ? 112 : 88; let s = '<rect x="' + (x - 6) + '" y="100" width="12" height="74" fill="#8b9c80" opacity=".35"/>'; for(let y = 102; y < 170; y += 14) s += line('M' + (x - 4) + ',' + y + ' C' + (x - 4) + ',' + (y + 7) + ' ' + (x + 4) + ',' + (y + 7) + ' ' + (x + 4) + ',' + (y + 14), '#dbe4d0', 2.6, .75) + line('M' + (x + 4) + ',' + y + ' C' + (x + 4) + ',' + (y + 7) + ' ' + (x - 4) + ',' + (y + 7) + ' ' + (x - 4) + ',' + (y + 14), '#6b7b62', 2.2, .8); return s; }).join('')
+    + '<path d="M63.5,171 C84,177 116,177 136.5,171 L136,183 C116,189 84,189 64,183 Z" fill="#83947a" stroke="#6b7b62"/><path d="M63.5,171 C84,177 116,177 136.5,171 L136,183 C116,189 84,189 64,183 Z" fill="url(#p-rib)"/>'
+    + '<path d="M83,77 C93,82 107,82 117,77 L120,91 C109,99 91,99 80,91 Z" fill="#93a487" stroke="#6b7b62"/><path d="M83,77 C93,82 107,82 117,77 L120,91 C109,99 91,99 80,91 Z" fill="url(#p-rib)"/>',
+  jacket: () => pair(cloth('M70,86 C55,87 44,92 42,106 C40,126 41,150 42,170 C50,174 62,174 69,170 C68,150 69,132 71,114 Z', 'jacket', 'twill') + '<path d="M42,163 C50,167 62,167 69,163 V172 C62,176 50,176 42,172 Z" fill="#41535f" stroke="#33434f"/>' + button(63, 169.5, '#c9ced2', 1.8) + stitch('M58,94 C52,98 49,104 48,112', '#a9bccb') + fold('M67,126 C60,133 53,134 44,131') + fold('M67,137 C61,142 54,143 45,140'))
+    + cloth('M79,83 C69,85 64,87 61,93 C59,106 62,120 62,134 C62,156 61,172 60,187 C74,190 88,191 99,190.5 V104 Z', 'jacket', 'twill') + cloth('M121,83 C131,85 136,87 139,93 C141,106 138,120 138,134 C138,156 139,172 140,187 C126,190 112,191 101,190.5 V104 Z', 'jacket', 'twill')
+    + soft('M126,86 C138,89 140,96 139,108 C137,130 139,164 140,187 C132,189 126,190 121,190 C127,155 129,120 126,86 Z')
+    + '<path d="M98,103 h4 V190.5 h-4 Z" fill="#2c3943"/>' + (() => { let z = ''; for(let y = 110; y < 189; y += 3.2) z += 'M98.3,' + y.toFixed(1) + 'h1.5M100.3,' + (y + 1.6).toFixed(1) + 'h1.5'; return line(z, '#cfd6db', .9); })() + '<rect x="98.2" y="104" width="3.6" height="6" rx="1" fill="#e5e9ec"/><path d="M99,110 h2 l.6,7 q-1.6,1.5 -3.2,0z" fill="#c2cad0"/>'
+    + '<path d="M80,79 C76,84 74,90 76,99 L97,107 L99,103 L84,82 Z" fill="#53697b" stroke="#374857"/><path d="M120,79 C124,84 126,90 124,99 L103,107 L101,103 L116,82 Z" fill="#475b6c" stroke="#374857"/>' + stitch('M79,96 L96,103', '#a9bccb') + stitch('M121,96 L104,103', '#8fa3b3')
+    + '<path d="M68,116 h20 v15 l-10,4 l-10,-4 z" fill="#000" opacity=".07"/>' + line('M67,116 h22 v6 l-11,4 l-11,-4 z', '#374857', 1.2) + button(78, 122, '#c9ced2', 1.5) + line('M69,150 L84,163', '#374857', 2) + line('M131,150 L116,163', '#374857', 2) + stitch('M67,152 L82,165', '#a9bccb') + stitch('M133,152 L118,165', '#8fa3b3')
+    + stitch('M61,182 C74,185 88,186 97,185.5 M139,182 C126,185 112,186 103,185.5', '#a9bccb') + glint('M68,98 C66,110 67,116 68,112'),
+  coat: () => pair(cloth('M69,84 C53,85 40,90 38,105 C36,128 37,154 38,178 C47,182 60,182 68,178 C67,154 69,134 71,114 Z', 'coat', 'wool') + '<path d="M38,168 C47,172 60,172 68.5,168 V179 C60,183 47,183 38,179 Z" fill="#57433a" stroke="#433228"/><path d="M52,171 h14 v6 h-14z" fill="#6b5447" stroke="#433228" stroke-width=".8"/>' + button(62, 174, '#2f241d', 1.8) + fold('M66,128 C58,135 50,137 40,133') + fold('M66,142 C59,147 51,149 41,146'))
+    + cloth('M78,80 C66,82 60,85 57,92 C55,108 58,124 58,140 C58,170 56,196 55,218 C72,223 92,224 106,223 L102,112 Z', 'coat', 'wool') + cloth('M122,80 C134,82 140,85 143,92 C145,108 142,124 142,140 C142,170 144,196 145,218 C128,223 114,224 106,223 L106,112 Z', 'coat', 'wool')
+    + soft('M130,84 C142,88 144,96 143,110 C141,140 144,186 145,218 C136,221 128,222 122,222 C130,176 134,128 130,84 Z') + line('M106,116 V223', '#33261e', 1.7)
+    + '<path d="M81,74 C74,79 68,87 66,95 L78,102 L74,108 L103,130 L99,100 Z" fill="#7f6655" stroke="#433228"/><path d="M119,74 C126,79 132,87 134,95 L122,102 L126,108 L104,130 L101,100 Z" fill="#665041" stroke="#433228"/><path d="M81,74 C74,79 68,87 66,95 L78,102 L74,108 L103,130 L99,100 Z" fill="url(#p-wool)"/><path d="M119,74 C126,79 132,87 134,95 L122,102 L126,108 L104,130 L101,100 Z" fill="url(#p-wool)"/>'
+    + [138, 160, 182].map(y => button(90, y, '#2f241d', 3.3) + button(115, y, '#2f241d', 3.3)).join('') + '<path d="M62,170 L84,167 V174 L62,177 Z" fill="#6b5447" stroke="#433228"/><path d="M138,170 L122,167 V174 L138,177 Z" fill="#57433a" stroke="#433228"/>'
+    + fold('M66,196 C68,206 68,212 67,218') + fold('M84,190 C86,204 86,212 85,221') + fold('M132,192 C130,204 130,212 131,219') + stitch('M57,213 C72,217.5 92,218.5 104,218 M144,213 C132,217 118,218.5 108,218', '#b59b8a') + glint('M64,98 C62,110 63,120 64,128'),
+  raincoat: () => pair(cloth('M69,86 C54,87 42,92 40,106 C38,128 39,152 40,175 C48,179 60,179 67,175 C66,152 68,134 71,114 Z', 'rain') + line('M40,167 C48,171 60,171 67,167', '#997319', 1.3) + glint('M46,106 C44,122 44,136 45,150') + fold('M66,128 C59,135 51,136 42,133') + fold('M66,142 C59,147 51,148 42,145'))
+    + cloth('M78,82 C66,84 60,87 58,93 C56,108 58,124 58,140 C58,170 55,196 53,217 C80,225 120,225 147,217 C145,196 142,170 142,140 C142,124 144,108 142,93 C140,87 134,84 122,82 C114,92 86,92 78,82 Z', 'rain')
+    + soft('M130,86 C142,90 143,98 142,110 C140,140 145,188 147,217 C138,220 130,221 123,222 C131,176 134,128 130,86 Z')
+    + '<path d="M95,90 h12 V223 h-12 Z" fill="#fff" opacity=".12"/>' + line('M95,90 V222.5 M107,90 V222.5', '#997319', 1) + [104, 128, 152, 176, 200].map(y => '<circle cx="101" cy="' + y + '" r="3" fill="#b0851f"/><circle cx="101" cy="' + (y - .6) + '" r="2.3" fill="#f7e3a2"/><circle cx="101" cy="' + y + '" r=".8" fill="#997319"/>').join('')
+    + '<g stroke="#997319" stroke-width="1.1"><path d="M64,166 h25 v20 q-12.5,6 -25,0 z" fill="#dcae37"/><path d="M63,162 h27 v8 q-13.5,5 -27,0 z" fill="#efca63"/><path d="M113,166 h25 v20 q-12.5,6 -25,0 z" fill="#c99b2b"/><path d="M112,162 h27 v8 q-13.5,5 -27,0 z" fill="#dcb044"/></g>'
+    + '<path d="M55,203 C80,211 120,211 145.5,203 L146,209 C120,217 80,217 54.5,209 Z" fill="#eef0ea" opacity=".92"/><path d="M55,206 C80,214 120,214 146,206" fill="none" stroke="#b9c0bd" stroke-width=".8"/>' + glint('M66,98 C63,116 64,136 64,152') + line('M71,100 C69,110 69,118 69,126', '#fff', 3.2, .45),
+  shorts: () => { const l = 'M72,168 H100 V196 L99,224 C91,228 78,228 69,224 C69,204 70,186 72,168 Z', r = 'M128,168 H100 V196 L101,224 C109,228 122,228 131,224 C131,204 130,186 128,168 Z';
+    return cloth(l, 'shorts', 'twill') + cloth(r, 'shorts', 'twill') + soft('M116,170 H128 L131,224 C125,226 119,227 114,227 Z') + '<path d="M69,217 C78,221 91,221 99.3,217 L99,224 C91,228 78,228 69,224 Z M131,217 C122,221 109,221 100.7,217 L101,224 C109,228 122,228 131,224 Z" fill="#6d7d65" stroke="#4f5e49" stroke-width=".8"/>'
+      + '<path d="M71.5,165 H128.5 V175 H71.5 Z" fill="#73846b" stroke="#4f5e49"/>' + [80, 91, 109, 120].map(x => '<rect x="' + (x - 1.5) + '" y="163.5" width="3" height="13" rx="1" fill="#8b9c82" stroke="#4f5e49" stroke-width=".7"/>').join('') + button(100, 170, '#e9e2cf', 2.2) + line('M100,175 V195', '#4f5e49', 1.3) + stitch('M103,175 C103,187 102,191 100,195', '#dfe6d8')
+      + line('M74,177 C76,187 82,191 91,191 M126,177 C124,187 118,191 109,191', '#4f5e49', 1.2) + stitch('M73.5,180 C76,190 82,194 91,194 M126.5,180 C124,190 118,194 109,194', '#dfe6d8') + fold('M98,198 C92,203 87,205 81,205') + fold('M102,198 C108,203 113,205 119,205'); },
+  pants: () => { const l = 'M72,168 H100 V198 C99,232 99,264 98,294 C91,298 80,298 73,294 C71,254 70,210 72,168 Z', r = 'M128,168 H100 V198 C101,232 101,264 102,294 C109,298 120,298 127,294 C129,254 130,210 128,168 Z';
+    return cloth(l, 'denim', 'twill') + cloth(r, 'denim', 'twill') + soft('M117,170 H128 C130,210 129,254 127,294 C123,296 118,297 114,297 C117,254 118,210 117,170 Z')
+      + '<ellipse cx="85" cy="226" rx="6" ry="24" fill="#a9bccd" opacity=".28"/><ellipse cx="112" cy="226" rx="5.5" ry="24" fill="#a9bccd" opacity=".2"/><path d="M73,287 C80,291 91,291 98.2,287 L98,294 C91,298 80,298 73,294 Z M127,287 C120,291 109,291 101.8,287 L102,294 C109,298 120,298 127,294 Z" fill="#7288a0" stroke="#2e3d4f" stroke-width=".8"/>'
+      + '<path d="M71.5,165 H128.5 V175 H71.5 Z" fill="#4a5f77" stroke="#2e3d4f"/>' + stitch('M72,167 H128 M72,173 H128', '#d9a45e') + [80, 91, 109, 120].map(x => '<rect x="' + (x - 1.5) + '" y="163.5" width="3" height="13" rx="1" fill="#62798f" stroke="#2e3d4f" stroke-width=".7"/>').join('') + '<circle cx="100" cy="170" r="2.3" fill="#c79352"/><circle cx="99.4" cy="169.4" r=".8" fill="#f4dcae"/>'
+      + line('M100,175 V198', '#2e3d4f', 1.3) + stitch('M104,175 C104,188 103,193 100,197', '#d9a45e') + line('M74,177 C76,188 82,192 91,192 M126,177 C124,188 118,192 109,192', '#2e3d4f', 1.2) + stitch('M73.5,180 C76,191 82,195 91,195 M126.5,180 C124,191 118,195 109,195', '#d9a45e') + stitch('M73.5,202 C73,232 73.5,262 75,286 M126.5,202 C127,232 126.5,262 125,286', '#d9a45e')
+      + fold('M97,204 C91,209 85,211 79,211') + fold('M103,204 C109,209 115,211 121,211') + fold('M76,242 C82,246 89,246 95,243') + fold('M105,243 C111,246 118,246 124,242') + fold('M76,278 C82,283 89,283 95,280') + fold('M105,280 C111,283 118,283 124,278'); },
+  skirt: () => { const d = 'M73,168 H127 C131,192 138,214 145,234 C118,247 82,247 55,234 C62,214 69,192 73,168 Z'; let p = '';
+    [[80, 66], [87, 80], [95, 94], [104, 107], [112, 121], [120, 134]].forEach(([a, b], i) => { p += '<path d="M' + a + ',176 L' + b + ',' + (240 + (i > 0 && i < 5 ? 3 : 0)) + ' L' + (b + 7) + ',' + (240 + (i > 0 && i < 5 ? 3 : -1)) + ' Z" fill="#000" opacity=".12"/>' + line('M' + a + ',176 L' + b + ',' + (240 + (i > 0 && i < 5 ? 3 : 0)), '#7c483e', 1, .8) + line('M' + (a - 2.5) + ',180 L' + (b - 4) + ',' + (238 + (i > 0 && i < 5 ? 3 : 0)), '#fff', 1, .2); });
+    return cloth(d, 'skirt', 'jersey') + p + soft('M119,170 H127 C131,192 138,214 145,234 C138,238 130,240 124,241 C126,214 124,190 119,170 Z') + '<path d="M72,165 H128 V175 H72 Z" fill="#a8695c" stroke="#7c483e"/>' + stitch('M73,173 H127', '#f0cfc5') + button(118, 170, '#efe0c4', 2.2) + stitch('M58,230.5 C84,242 116,242 142,230.5', '#f0cfc5'); },
+  sneakers: () => pair('<path d="M74,289 C80,286 92,286 99,289 L101,300 C101,306 97,308 93,308 H71 C64,308 62,301 66,297 C70,294 73,293 74,289 Z" fill="' + F('white') + '" stroke="#6f675a" stroke-width="1.1"/><path d="M75,289 C81,286.5 91,286.5 98,289 L98.5,293 C91,291 82,291 75.5,293 Z" fill="#7e98a7"/><path d="M66,298 C71,295 77,297 78,304 H65 C64,302 64.5,299.5 66,298 Z" fill="#e2dacb" stroke="#a9a08f" stroke-width=".8"/><path d="M85,293 L95,304 M89,292.5 L99,303" stroke="#7e98a7" stroke-width="2"/><path d="M76,294 l6,-2 M76.5,297 l6.5,-2 M78,300 l6,-2" stroke="#8d8576" stroke-width="1.3" stroke-linecap="round"/><path d="M63.5,303.5 H101 V307 C101,310 98,311 95,311 H69 C65,311 63,308 63.5,303.5 Z" fill="#fbf8f1" stroke="#6f675a" stroke-width="1"/><path d="M64.5,307 H101" stroke="#b0584a" stroke-width="1.2"/>'),
+  sandals: () => pair('<path d="M64,304 C64,299 70,298 76,299 H97 C102,299 103,304 101,307.5 C99,311.5 67,311.5 64,304 Z" fill="' + F('leather') + '" stroke="#5a3e23"/>' + stitch('M65.5,306 C74,310 92,310 100.5,306', '#e9c999') + '<path d="M81,287 h6 l1,9 h-7 z" fill="#b8834c" stroke="#5a3e23" stroke-width=".9"/><path d="M66,302 C68,294 77,291 85,291.5 C93,292 99,296 100.5,302 L95.500,304 C93,299.500 89,298 84,298 C78,298 74,300 71.500,304 Z" fill="#c0925f" stroke="#5a3e23"/><path d="M75,283 C82,287 92,287 98.500,283 V288.500 C92,292 82,292 75,288.500 Z" fill="#c0925f" stroke="#5a3e23"/><rect x="90" y="284.500" width="5.500" height="5" rx="1" fill="none" stroke="#f0dca8" stroke-width="1.300"/>' + stitch('M69,300 C73,295 79,293.500 85,294 C91,294.500 95,297 97,300', '#f0d9b4')),
+  slippers: () => pair('<path d="M64,304 C64,299 70,297 78,298 H98 C103,299 103,305 101,307.5 C98,311.5 67,311.5 64,304 Z" fill="' + F('teal') + '" stroke="#395a66" stroke-width="1"/><path d="M64.5,306 C74,310.5 92,310.5 101.5,306" fill="none" stroke="#cfe3ea" stroke-width="1"/><path d="M69,304 C70,293 76,290 82,291 C89,292 93,297 94,304 L88,305 C86,299 83,297 81,297 C78,297 76,299 75,305 Z" fill="#88b2c0" stroke="#395a66" stroke-width="1"/><path d="M73,298 C75,294 79,293 83,294" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5" stroke-linecap="round"/>'),
+  boots: () => pair(cloth('M73,252 C81,255 92,255 100,252 V296 C101,304 98,309 92,309 H71 C64,309 62,302 65,298 C70,295 73,292 73,284 Z', 'rain') + '<path d="M72.5,251 C81,255 92,255 100.5,251 V260 C92,264 81,264 72.5,260 Z" fill="#cc9d2c" stroke="#997319"/>' + line('M78,268 C77,280 78,288 76,294', '#fff', 2.6, .55) + fold('M98,282 C92,287 84,288 76,286') + fold('M98,290 C93,294 87,295 81,294') + '<path d="M63,304 H100.5 V308.5 C100.5,311 98,312 95,312 H68 C64,312 62.5,308 63,304 Z" fill="#4a4038"/><path d="M67,309 h4 M75,309 h4 M83,309 h4 M91,309 h4" stroke="#8d8173" stroke-width="1.4"/>'),
+  umbrella: () => line('M159,34 L150,178', '#4a3f36', 3.4) + line('M157.8,60 L151,168', '#a08c78', .9) + line('M150,176 C150,190 138,190 138,180', '#7a5533', 4.6) + line('M149,177 C149,187 140,187 139.5,181', '#c0925f', 1.2)
+    + '<path d="M104,76 C108,42 132,22 160,22 C188,22 212,42 216,76 C208,68 198,67 190,75 C181,67 170,67 160,75 C150,67 139,67 130,75 C122,67 112,68 104,76 Z" fill="' + F('navy') + '" stroke="#31505f" stroke-width="1.2" stroke-linejoin="round"/>'
+    + '<path d="M160,22 C146,34 134,52 130,75 C139,67 150,67 160,75 Z" fill="#fff" opacity=".12"/><path d="M160,22 C174,34 186,52 190,75 C198,67 208,68 216,76 C212,42 188,22 160,22 Z" fill="#000" opacity=".13"/>' + line('M160,22 C146,34 134,52 130,75 M160,22 V75 M160,22 C174,34 186,52 190,75', '#31505f', 1.1)
+    + line('M108,69 C114,64 123,64 130,70 C139,62.5 150,62.5 160,70 C170,62.5 181,62.5 190,70 C197,64 206,64 212,69', '#e9f1f4', 1.3, .7) + line('M117,54 C124,40 136,32 148,28', '#fff', 3.2, .45) + '<path d="M158.6,12 h2.8 l.8,11 h-4.4 z" fill="#4a3f36"/>' + [104, 130, 160, 190, 216].map(x => '<circle cx="' + x + '" cy="' + (x === 104 || x === 216 ? 76.5 : 75.5) + '" r="1.5" fill="#4a3f36"/>').join(''),
+  hat: () => '<ellipse cx="100" cy="43" rx="44" ry="9.5" fill="#000" opacity=".12"/><path d="M56,40 C56,32 74,29 100,29 C126,29 144,32 144,40 C144,47 124,51 100,51 C76,51 56,47 56,40 Z" fill="' + F('straw') + '" stroke="#94804f"/><path d="M56,40 C56,32 74,29 100,29 C126,29 144,32 144,40 C144,47 124,51 100,51 C76,51 56,47 56,40 Z" fill="url(#p-straw)"/><path d="M58,41 C64,48 84,50 100,50 C116,50 136,48 142,41" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>'
+    + cloth('M75,38 C74,20 82,8 100,9 C118,8 126,20 125,38 C116,43 84,43 75,38 Z', 'straw', 'straw') + '<path d="M75,30 C84,36 116,36 125,30 V38 C116,43.5 84,43.5 75,38 Z" fill="' + F('red') + '" stroke="#6e3027" stroke-width=".9"/>' + line('M77,33 C86,38 114,38 123,33', '#fff', .9, .35) + '<path d="M117,33 l9,-3 l1,11 l-8,-1 z" fill="#8f453a" stroke="#6e3027" stroke-width=".8"/>' + line('M84,16 C90,11 98,11 104,12', '#fff', 2.6, .45),
+  scarf: () => '<path d="M103,96 L121,92 L126,142 L107,146 Z" fill="' + F('red') + '" stroke="#6e3027"/><path d="M103,96 L121,92 L126,142 L107,146 Z" fill="url(#p-knit)"/><path d="M104.8,114 L123,110 L123.5,115.5 L105.3,119.5 Z M106,128 L124.5,124 L125,129.5 L106.5,133.5 Z" fill="#ecd9bd"/>' + line('M108,146 l-.5,9 M112,145.5 l0,9 M116,144.5 l.6,9 M120,143.5 l1,9 M124,142.5 l1.3,8.5', '#a44f42', 1.9)
+    + '<path d="M77,78 C88,87 112,87 123,78 C128,82 129,90 126,96 C112,107 88,107 74,96 C71,90 72,82 77,78 Z" fill="' + F('red') + '" stroke="#6e3027"/><path d="M77,78 C88,87 112,87 123,78 C128,82 129,90 126,96 C112,107 88,107 74,96 C71,90 72,82 77,78 Z" fill="url(#p-knit)"/>' + line('M76,86 C88,96 112,96 125,86', '#6e3027', 1.3, .7) + line('M78,82 C89,91 110,91 121,83', '#fff', 1.4, .3) + '<path d="M85,90.5 l5,1.7 l-1.3,10.3 l-5.5,-2 z M110,92.2 l5,-1.7 l2,10 l-5.5,2 z" fill="#ecd9bd" opacity=".9"/>',
+  gloves: () => pair('<path d="M49,161 C54,164 62,164 68,161 L68,173 C62,176 54,176 49,173 Z" fill="#8f453a" stroke="#6e3027"/><path d="M49,161 C54,164 62,164 68,161 L68,173 C62,176 54,176 49,173 Z" fill="url(#p-rib)"/><path d="M49.5,173 C55,176 62,176 67.5,173 C71,174 73,179 71.5,184 C70.5,187 68,186.5 67.5,184 C67.5,189 66,193 58.5,193 C50,193 47,188 47.5,181 C47.7,178 48.5,175 49.5,173 Z" fill="' + F('red') + '" stroke="#6e3027"/><path d="M49.5,173 C55,176 62,176 67.5,173 C68,180 68,193 58.5,193 C50,193 47,188 47.5,181 Z" fill="url(#p-knit)"/>' + line('M53.5,185 v6 M58,186 v6.5 M62.5,185 v6', '#6e3027', 1)),
+  mask: () => line('M83,60 C77,58 74,56 73,52 M117,60 C123,58 126,56 127,52 M84,71 C78,69 74,64 73,58 M116,71 C122,69 126,64 127,58', '#c8c8c0', 1.2) + '<path d="M83,59 C90,58 95,55 100,55 C105,55 110,58 117,59 L116,71 C111,78 89,78 84,71 Z" fill="#dbe8ec" stroke="#8fa5ae" stroke-width="1.1"/><path d="M83.5,61 C92,60 108,60 116.5,61 L116.3,63 C108,62 92,62 83.7,63 Z" fill="#fff" opacity=".8"/>' + line('M84,65 C94,67 106,67 116,65 M84,69 C94,71.5 106,71.5 116,69', '#a9bcc4', 1) + line('M93,57 C97,55.5 103,55.5 107,57', '#8fa5ae', 1.5) + '<path d="M108,58 L117,59 L116,71 C114,74 111,75.5 108,76 Z" fill="#000" opacity=".06"/>',
+  shades: () => line('M81,49 L73,47 M119,49 L127,47', '#2a221d', 2.2) + '<path d="M80,47.5 C86,45.5 93,45.5 98,47.5 C99,55 96,60 90,60 C83,60 80,55 80,47.5 Z" fill="url(#g-lens)" stroke="#6b4a2f" stroke-width="1.7"/><path d="M120,47.5 C114,45.5 107,45.5 102,47.5 C101,55 104,60 110,60 C117,60 120,55 120,47.5 Z" fill="url(#g-lens)" stroke="#6b4a2f" stroke-width="1.7"/>' + line('M98,49.5 C99.5,48 100.5,48 102,49.5', '#6b4a2f', 2) + line('M84,50 L88,56 M87.5,49 L90,53 M106,50 L110,56 M109.5,49 L112,53', '#fff', 1.3, .5),
+  sunscreen: () => '<path d="M50,160 C50,157 53,156 58,156 C63,156 66,157 66,160 L68,190 C68,193 65,194 58,194 C51,194 48,193 48,190 Z" fill="#f7c860" stroke="#a87a22" stroke-width="1"/><path d="M50,160 C50,157 53,156 58,156 L58,194 C51,194 48,193 48,190 Z" fill="#fff" opacity=".28"/><rect x="51.5" y="147" width="13" height="10" rx="2" fill="#f4f1e9" stroke="#a89e86" stroke-width=".9"/><path d="M54.5,148.5 v7 M58,148.5 v7 M61.5,148.5 v7" stroke="#cfc6b3" stroke-width=".9"/><rect x="49.3" y="166" width="17.6" height="19" rx="2" fill="#fffdf6"/><circle cx="58" cy="173" r="3.6" fill="url(#r-sun)"/><path d="M58,167.3 v1.2 M58,177.5 v1.2 M52.3,173 h1.2 M62.5,173 h1.2 M54,169 l.8,.8 M62,169 l-.8,.8" stroke="#e2a32f" stroke-width="1" stroke-linecap="round"/><text x="58" y="183.5" font-size="5" font-weight="800" text-anchor="middle" fill="#a8622a" font-family="system-ui,sans-serif">50+</text>'
+};
+const ICON_VB = {tee:'38 80 124 108', long:'38 80 124 108', tank:'56 80 88 108', sweater:'38 72 124 118', jacket:'32 74 136 122', coat:'28 70 144 158', raincoat:'30 78 140 148',
+  shorts:'62 160 76 72', pants:'62 160 76 142', skirt:'48 160 104 90', sneakers:'58 280 84 34', sandals:'58 279 84 35', slippers:'58 284 84 30', boots:'56 246 88 70',
+  umbrella:'100 8 120 186', hat:'52 5 96 50', scarf:'68 72 64 86', gloves:'44 160 112 36', mask:'66 48 68 34', shades:'66 40 68 26', sunscreen:'38 143 40 54'};
 function iconSVG(id){
-  if(id === 'gloves'){
-    const g = '<path d="M6,6 H24 V15 H6 Z" fill="#8f453a"/><path d="M10,6 v9 M15,6 v9 M20,6 v9" stroke="#fff" stroke-opacity=".18"/><path d="M6,14 H24 Q28,20 27,30 Q25,42 15,42 Q5,42 3,30 Q2,20 6,14 Z" fill="#b0584a"/><ellipse cx="27" cy="24" rx="4" ry="8" transform="rotate(-18 27 24)" fill="#b0584a"/><path d="M10,30 v9 M15,31 v10 M20,30 v9" stroke="#8f453a" stroke-width="1.4" stroke-linecap="round"/>';
-    return '<svg viewBox="0 0 80 50"><g transform="translate(4,2)">' + g + '</g><g transform="translate(76,2) scale(-1,1)">' + g + '</g></svg>';
-  }
+  if(id === 'gloves') return '<svg viewBox="0 0 88 44"><g transform="translate(-55,-203) scale(1.27)">' + LAYER.gloves().split('<g transform="translate(200,0)')[0] + '</g><g transform="translate(143,-203) scale(-1.27,1.27)">' + LAYER.gloves().split('<g transform="translate(200,0)')[0] + '</g></svg>';
   return '<svg viewBox="' + ICON_VB[id] + '" preserveAspectRatio="xMidYMid meet">' + LAYER[id]() + '</svg>';
 }
-function eyes(mood){
-  const e = (x) => '<circle cx="' + x + '" cy="53" r="3" fill="' + INK + '"/><circle cx="' + (x + 1) + '" cy="52" r="1" fill="#fff"/>';
-  return e(91) + e(109);
+function eyes(){
+  const e = x => '<path d="M' + (x - 5) + ',53.5 C' + (x - 3) + ',49 ' + (x + 3) + ',49 ' + (x + 5) + ',53.5 C' + (x + 3) + ',57 ' + (x - 3) + ',57 ' + (x - 5) + ',53.5 Z" fill="#fffdf8"/><circle cx="' + x + '" cy="53.2" r="3.3" fill="url(#r-iris)"/><circle cx="' + x + '" cy="53.2" r="1.5" fill="#1b1310"/><circle cx="' + (x - 1.1) + '" cy="51.9" r="1.050" fill="#fff"/><circle cx="' + (x + 1.2) + '" cy="54.5" r=".5" fill="#fff" opacity=".8"/>'
+    + line('M' + (x - 5.3) + ',53.3 C' + (x - 3) + ',48.7 ' + (x + 3) + ',48.7 ' + (x + 5.3) + ',53', '#33261f', 1.7) + line('M' + (x - 3.5) + ',56.6 C' + (x - 1) + ',57.7 ' + (x + 1) + ',57.7 ' + (x + 3.5) + ',56.6', '#a97c60', .7);
+  return e(90) + e(110);
 }
+function hairBack(g){ return g === 'girl' ? '<path d="M71,46 C64,64 66,84 70,95 C80,101 90,97 100,97 C110,97 120,101 130,95 C134,84 136,64 129,46 Z" fill="' + F('hair') + '"/>' + line('M73,64 C70,76 71,86 74,94 M127,64 C130,76 129,86 126,94', '#6e5c50', 1.2, .7) : ''; }
 function headSVG(g, mood){
+  const strands = d => line(d, '#87705f', 1, .75);
   const hair = g === 'boy'
-    ? '<path d="M72,52 Q68,18 100,18 Q132,18 128,52 Q126,40 118,35 Q108,40 96,36 Q84,40 80,36 Q74,42 72,52 Z" fill="#3b322c"/><path d="M82,30 Q92,22 104,24 M96,26 Q108,22 118,30" stroke="#5a4d44" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
-    : '<path d="M70,60 Q64,16 100,16 Q136,16 130,60 L131,80 Q124,84 121,72 L121,48 Q106,38 98,34 Q88,42 79,48 L79,72 Q76,84 69,80 Z" fill="#3b322c"/><path d="M84,28 Q94,20 108,22 M100,30 Q112,26 120,36" stroke="#5a4d44" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="121" cy="34" r="4.5" fill="#b0584a"/><circle cx="121" cy="34" r="1.6" fill="#e6c9b0"/>';
-  const ears = '<circle cx="73" cy="55" r="5.5" fill="' + SK + '"/><circle cx="127" cy="55" r="5.5" fill="' + SK + '"/><circle cx="73.5" cy="55.5" r="2.4" fill="' + SH + '"/><circle cx="126.5" cy="55.5" r="2.4" fill="' + SH + '"/>';
-  const nose = '<path d="M99,57 q-2,3.5 1.2,4.2" stroke="#c9a283" stroke-width="1.5" fill="none" stroke-linecap="round"/>';
-  const brows = '<path d="M86,45 q5,-3 10,-1 M104,44 q5,-2 10,1" stroke="#5a4d44" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
-  let face = '';
-  if(mood === 'happy') face = brows + '<path d="M87,54 Q91,48 95,54 M105,54 Q109,48 113,54" stroke="' + INK + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>' + nose + '<path d="M91,63 Q100,74 109,63 Z" fill="#c9776a" stroke="' + INK + '" stroke-width="1.5" stroke-linejoin="round"/><path d="M95,67 Q100,70 105,67" stroke="#f0b4a8" stroke-width="1.6" fill="none"/><ellipse cx="84" cy="62" rx="5" ry="3" fill="#e8a79a" opacity=".7"/><ellipse cx="116" cy="62" rx="5" ry="3" fill="#e8a79a" opacity=".7"/>';
-  else if(mood === 'cold') face = brows + eyes() + nose + '<path d="M91,67 q4,-4 8,0 t8,0" stroke="' + INK + '" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="84" cy="61" rx="5" ry="3" fill="#8fb5d4" opacity=".8"/><ellipse cx="116" cy="61" rx="5" ry="3" fill="#8fb5d4" opacity=".8"/><path d="M62,34 l-7,-4 M60,50 l-9,0 M138,34 l7,-4 M140,50 l9,0" stroke="#7fa2bd" stroke-width="2.4" stroke-linecap="round"/>';
-  else if(mood === 'hot') face = brows + eyes() + nose + '<ellipse cx="100" cy="66" rx="4" ry="4.5" fill="#c9776a" stroke="' + INK + '" stroke-width="1.5"/><ellipse cx="84" cy="61" rx="5" ry="3" fill="#e08c7c" opacity=".85"/><ellipse cx="116" cy="61" rx="5" ry="3" fill="#e08c7c" opacity=".85"/><path d="M134,36 q-5,8 0,11 q5,-3 0,-11z" fill="#8fc1e3"/><path d="M66,44 q-5,8 0,11 q5,-3 0,-11z" fill="#8fc1e3"/>';
-  else if(mood === 'wet') face = eyes() + nose + '<path d="M93,68 Q100,62 107,68" stroke="' + INK + '" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M88,47 l8,-3 M112,47 l-8,-3" stroke="#5a4d44" stroke-width="2" stroke-linecap="round"/><g fill="#8fc1e3"><path d="M78,10 q-4,7 0,9 q4,-2 0,-9z"/><path d="M100,2 q-4,7 0,9 q4,-2 0,-9z"/><path d="M122,10 q-4,7 0,9 q4,-2 0,-9z"/></g>';
-  else if(mood === 'sad') face = eyes() + nose + '<path d="M93,68 Q100,62 107,68" stroke="' + INK + '" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M86,48 l10,-4 M114,48 l-10,-4" stroke="#5a4d44" stroke-width="2" stroke-linecap="round"/>';
-  else face = brows + eyes() + nose + '<path d="M93,65 Q100,70 107,65" stroke="' + INK + '" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="84" cy="62" rx="4.5" ry="2.6" fill="#e8a79a" opacity=".35"/><ellipse cx="116" cy="62" rx="4.5" ry="2.6" fill="#e8a79a" opacity=".35"/>';
-  return ears + '<circle cx="100" cy="52" r="27" fill="' + SK + '"/>' + face + hair;
+    ? '<path d="M71.5,53 C66,30 78,15 98,14 C122,11 135,28 128.5,53 C127,48 126,43 122,39 C118,42 113,42 109,39 C104,42 97,42 92,38 C87,42 81,43 78,41 C75,44 73,48 71.5,53 Z" fill="' + F('hair') + '"/><path d="M92,16 C93,10 99,7 106,9 C103,10 102,12 104,15 C108,11 113,11 117,14 C113,14 111,16 111,19 Z" fill="#3d332d"/>'
+      + strands('M80,38 C80,28 86,21 95,18 M88,38 C88,30 93,24 101,20 M99,39 C99,31 103,26 109,23 M111,38 C113,32 115,29 119,29 M121,38 C123,35 124,33 125,32') + line('M80,28 C85,20 93,17 102,17.5', '#a88f7c', 2.4, .5) + line('M72,52 C72.5,56 73,58 74,60 M128,52 C127.5,56 127,58 126,60', '#33291f', 2, .6)
+    : '<path d="M69.5,70 C64,38 74,13 100,13 C126,13 136,38 130.5,70 C129,76 126,78 123.5,76 C125,64 124,54 121,45 C115,42 108,38 104,32 C100,39 88,45 79,46 C76,54 75,64 76.5,76 C74,78 71,76 69.5,70 Z" fill="' + F('hair') + '"/>'
+      + strands('M74,50 C74,34 82,23 96,19 M80,44 C84,35 92,28 101,25 M104,31 C105,26 104,22 101,18 M110,37 C114,30 116,26 114,21 M118,43 C122,36 123,31 121,26 M72,60 C72,66 72.5,70 73.5,74 M128,58 C128.5,66 128,70 127,74') + line('M78,34 C83,24 92,19.5 102,20', '#a88f7c', 2.6, .5)
+      + '<path d="M112,33 l12,3.5 l-1,4 l-12,-3.5 z" fill="' + F('red') + '" stroke="#6e3027" stroke-width=".8"/>' + line('M114,34.8 l8,2.3', '#fff', .9, .5);
+  const ears = pair('<path d="M74,50 C68,47 66,53 68.5,58 C70,62 73,63 75,61 Z" fill="' + SK + '" stroke="#c4977a" stroke-width=".9"/>' + line('M72.5,52.5 C70,52.5 70,56 72.5,58.5', '#c4977a', 1));
+  const face = 'M73,46 C73,28 84,21 100,21 C116,21 127,28 127,46 C127,60 122,70 113,76 C105,81 95,81 87,76 C78,70 73,60 73,46 Z';
+  const nose = line('M100,56 C98.5,59 98,61 100.5,61.6', '#b98666', 1.3) + '<ellipse cx="98.5" cy="57" rx="1.3" ry="2.6" fill="#fff" opacity=".35"/>';
+  const brows = line('M83.5,46 C87,43.3 92,43.3 95.5,45 M104.5,45 C108,43.3 113,43.3 116.5,46', '#4b3d34', 2);
+  const worry = line('M84,47.5 C88,45.5 92,43.8 95,42.5 M116,47.5 C112,45.5 108,43.8 105,42.5', '#4b3d34', 2);
+  const cheek = (id, o) => '<ellipse cx="82" cy="63" rx="7.5" ry="4.8" fill="url(#' + id + ')" opacity="' + o + '"/><ellipse cx="118" cy="63" rx="7.5" ry="4.8" fill="url(#' + id + ')" opacity="' + o + '"/>';
+  const drop = (x, y, s) => '<path transform="translate(' + x + ',' + y + ') scale(' + (s || 1) + ')" d="M0,-6 C-5,1 -4,5 0,5 C4,5 5,1 0,-6 Z" fill="url(#g-drop)" stroke="#4d8ab2" stroke-width=".6"/>';
+  const M = {
+    happy: () => brows + line('M84.5,55 C87,49.5 93,49.5 95.5,55 M104.5,55 C107,49.5 113,49.5 115.5,55', '#33261f', 2.2) + '<path d="M91,65 C96,67 104,67 109,65 C108,72 104,75 100,75 C96,75 92,72 91,65 Z" fill="#8f3e37" stroke="#7a352f" stroke-width=".9"/><path d="M92.5,66 C97,67.5 103,67.5 107.5,66 L107,68 C103,69 97,69 93,68 Z" fill="#fff"/><path d="M95,72.5 C98,70.5 102,70.5 105,72.5 C103.5,74.5 96.5,74.5 95,72.5 Z" fill="#e08679"/>' + cheek('r-cheek', 1),
+    cold: () => worry + eyes() + '<path d="M92,67 C94,64.5 96,69.5 98,67 C100,64.5 102,69.5 104,67 C106,64.5 107,68 108.5,67" fill="none" stroke="#7a4a40" stroke-width="1.9" stroke-linecap="round"/>' + cheek('r-cold', 1) + line('M62,36 l-6,-4 M61,50 l-8,0 M138,36 l6,-4 M139,50 l8,0', '#7fa9c6', 2.2) + '<path d="M112,74 C120,70 126,74 130,70 C135,72 136,78 131,80 C124,83 116,80 112,74 Z" fill="#e9f3f8" opacity=".75"/>',
+    hot: () => worry + eyes() + '<ellipse cx="100" cy="69" rx="4.5" ry="4" fill="#8f3e37" stroke="#7a352f" stroke-width=".9"/><path d="M96.5,71 C98,69 102,69 103.5,71 C102.5,75 97.5,75 96.5,71 Z" fill="#e08679"/>' + cheek('r-cheek', 1) + cheek('r-cheek', 1) + drop(80, 42, .8) + drop(134, 44, 1) + drop(66, 50, .9),
+    wet: () => worry + eyes() + line('M94,70 C97,66.5 103,66.5 106,70', '#7a4a40', 1.9) + drop(78, 12, 1) + drop(100, 4, 1) + drop(122, 12, 1) + drop(64, 30, .8) + drop(137, 32, .8),
+    sad: () => worry + eyes() + line('M94,70 C97,66.5 103,66.5 106,70', '#7a4a40', 1.9) + cheek('r-cheek', .5),
+    idle: () => brows + eyes() + line('M93,67 C97,70.5 103,70.5 107,67', '#9c4f45', 1.9) + line('M97,71.8 C99,72.6 101,72.6 103,71.8', '#d79d86', 1) + cheek('r-cheek', .75)
+  };
+  return ears + '<path d="' + face + '" fill="url(#r-face)" stroke="#c4977a" stroke-width=".9"/><path d="M74,40 C82,46 90,45 96,42 C104,46 118,46 126,41 C126,46 126,48 125.5,50 C116,50 106,48 97,46 C88,50 80,49 74,47 Z" fill="#a9795a" opacity=".18"/>' + (M[mood] || M.idle)() + nose + hair;
 }
 function bodySVG(){
-  const arm = '<path d="M68,92 Q52,92 51,106 L52,168 H66 L68,106 Z" fill="' + SK + '"/>'
-    + '<path d="M51,166 H67 Q70,174 69,181 Q68,189 59,189 Q50,189 49,181 Q48,174 51,166 Z" fill="' + SK + '"/><ellipse cx="68" cy="177" rx="3" ry="6" transform="rotate(-15 68 177)" fill="' + SK + '"/><path d="M54,181 v5 M58,182 v6 M62,181 v5" stroke="' + SH + '" stroke-width="1.2" stroke-linecap="round"/>';
-  return '<path d="M92,72 h16 v18 q-8,6 -16,0z" fill="' + SK + '"/><path d="M92,80 q8,8 16,0 v5 q-8,7 -16,0z" fill="' + SH + '"/>'
-    + pair(arm)
-    + '<path d="M84,86 Q66,88 66,104 L66,166 Q66,180 80,180 L120,180 Q134,180 134,166 L134,104 Q134,88 116,86 Z" fill="' + SK + '"/>'
-    + '<path d="M76,172 H98 V291 Q98,298 92,298 H82 Q76,298 76,291 Z" fill="' + SK + '"/><path d="M124,172 H102 V291 Q102,298 108,298 H118 Q124,298 124,291 Z" fill="' + SK + '"/>'
-    + '<path d="M80,232 q8,5 16,0 M104,232 q8,5 16,0" stroke="' + SH + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
-    + pair('<path d="M73,297 H98 Q104,297 104,303 Q104,309 96,309 H80 Q71,309 71,303 Q71,297 73,297 Z" fill="' + SK + '"/><path d="M80,305 h0 M86,306 h0 M92,306 h0" stroke="' + SH + '" stroke-width="2.4" stroke-linecap="round"/>')
-    + '<rect x="75" y="170" width="50" height="16" rx="6" fill="#d2cabb"/><path d="M78,176 H122" stroke="#bdb4a3" stroke-width="1.2"/>';
+  const skin = d => '<path d="' + d + '" fill="' + F('skin') + '" stroke="#c4977a" stroke-width="1"/>';
+  const arm = skin('M72,89 C59,89 52,95 51,107 C50,130 51,150 52,167 C49,172 47,180 49,186 C51,193 62,194 66,189 C68,186 68.5,183 68.5,181 C71,184 73,181 72,177 C71,173 69,170 66.5,167 C66,150 67,132 70,114 Z')
+    + line('M54,184 C54.5,187 55,189 56,191 M58.5,185 C59,188 59.5,190 60,191.5 M63,184 C63,187 63.3,189 63.5,190', '#c4977a', 1) + line('M54,132 C57,134 61,134 64,132', '#c4977a', 1, .7) + line('M55,100 C54,112 54,122 54.5,128', '#fff', 2.4, .35);
+  const leg = skin('M74,172 H99 C98.5,200 98,216 96.5,232 C98,250 96,272 95,290 C99,295 102,300 100,305 C97,309 72,310 66,306 C63,302 68,297 75,292 C76,270 74,250 76,232 C74,214 73,192 74,172 Z')
+    + line('M80,231 C84,235 90,235 94,231', '#c4977a', 1.3) + line('M80,196 C79,208 80,218 81,224 M80,246 C80,260 81,270 81,278', '#fff', 2.6, .3) + line('M69,303 v3 M73,303.5 v3 M77,304 v3 M81,304 v3', '#c4977a', 1);
+  return skin('M91,70 H109 V86 C112,90 118,91 122,92 H78 C82,91 88,90 91,86 Z') + '<path d="M91,76 C96,83 104,83 109,76 V83 C104,90 96,90 91,83 Z" fill="#b98666" opacity=".38"/>' + pair(arm)
+    + skin('M84,86 C72,88 67,91 67,102 C67,130 68,150 70,178 H130 C132,150 133,130 133,102 C133,91 128,88 116,86 Z') + line('M86,93 C91,95 95,96 98,98 M114,93 C109,95 105,96 102,98', '#c4977a', 1.3, .8) + pair(leg)
+    + '<path d="M80,86 L85,86 C87,106 113,106 115,86 L120,86 C121,102 127,110 132,114 C132,138 131,158 130,176 H70 C69,158 68,138 68,114 C73,110 79,102 80,86 Z" fill="' + F('under') + '" stroke="#b8ae9b" stroke-width="1"/>' + fold('M74,150 C82,156 88,158 95,158') + fold('M126,142 C120,149 114,152 107,152')
+    + '<path d="M71,170 H129 L131,199 C121,203 109,203 102,199 L100,193 L98,199 C91,203 79,203 69,199 Z" fill="' + F('under') + '" stroke="#b8ae9b" stroke-width="1"/><path d="M71,170 H129 V176 H71 Z" fill="#cdc3b0"/>' + stitch('M70,195.5 C79,199 91,199 97.5,195.5 M130,195.5 C121,199 109,199 102.5,195.5', '#a99f8b');
 }
 function charG(g, o, mood){
   const acc = o.acc || [], L = [];
-  if(o.outer === 'raincoat') L.push('<circle cx="100" cy="54" r="35" fill="#e2b94c"/><path d="M74,78 Q100,98 126,78 L130,92 L70,92 Z" fill="#e2b94c"/>');
-  L.push(bodySVG());
-  if(o.bottom) L.push(LAYER[o.bottom]());
+  if(o.outer === 'raincoat') L.push('<path d="M64,56 C62,26 78,14 100,14 C122,14 138,26 136,56 C135,76 130,92 122,98 H78 C70,92 65,76 64,56 Z" fill="' + F('rain') + '" stroke="#997319"/>');
+  L.push(hairBack(g), bodySVG());
+  if(o.bottom && !(o.shoes === 'boots' && o.bottom === 'pants')) L.push(LAYER[o.bottom]());
+  else if(o.bottom) L.push(LAYER.pants());
   if(o.shoes) L.push(LAYER[o.shoes]());
   if(o.top) L.push(LAYER[o.top]());
   if(o.outer) L.push(LAYER[o.outer]());
   L.push(headSVG(g, mood));
-  if(o.outer === 'raincoat') L.push('<path d="M67,58 Q66,22 100,21 Q134,22 133,58" fill="none" stroke="#c99f33" stroke-width="6" stroke-linecap="round"/>');
-  ['hat', 'shades', 'mask', 'scarf', 'gloves', 'umbrella', 'sunscreen'].forEach(id => { if(acc.includes(id)) L.push(LAYER[id]()); });
+  if(o.outer === 'raincoat') L.push('<path d="M66,70 C58,34 74,13 100,13 C126,13 142,34 134,70 L128,62 C131,38 120,24 100,24 C80,24 69,38 72,62 Z" fill="' + F('rain') + '" stroke="#997319" stroke-width="1.1"/>' + line('M71,42 C74,27 84,19 98,18', '#fff', 2.4, .5));
+  ['mask', 'shades', 'hat', 'scarf', 'gloves', 'umbrella', 'sunscreen'].forEach(id => { if(acc.includes(id)) L.push(LAYER[id]()); });
+  if(acc.includes('umbrella')) L.push('<g transform="translate(200,0) scale(-1,1)"><path d="M46,176 C50,172 60,172 63,176 C65,181 63,186 56,187 C49,187 45,182 46,176 Z" fill="' + (acc.includes('gloves') ? F('red') : F('skin')) + '" stroke="' + (acc.includes('gloves') ? '#6e3027' : '#c4977a') + '"/>' + line('M47,179 h15 M48,183 h13', acc.includes('gloves') ? '#6e3027' : '#c4977a', .9) + '</g>');
   return '<g transform="translate(20,0)">' + L.join('') + '</g>';
 }
 function charSVG(g, o, mood){ return '<svg viewBox="0 0 240 322" role="img" aria-label="character">' + charG(g, o, mood) + '</svg>'; }
@@ -772,83 +897,85 @@ const EMPTY = () => ({top:null, outer:null, bottom:null, shoes:null, acc:[]});
 const DEFAULT_OUTFIT = {top:'tee', outer:null, bottom:'pants', shoes:'sneakers', acc:[]};
 
 /* ---------- 圖：天氣、裝置 ---------- */
+const cloudP = 'M13,37 C6,37 4,28 11,25.5 C10,18 19,14 24,18.5 C29,10 42,15 40,25 C47,26 46,37 38,37 Z';
+const cloudG = (g, tr) => '<g transform="' + (tr || '') + '"><path d="' + cloudP + '" fill="url(#' + g + ')"/><path d="M15,24 C17,20.5 20,20 23,21.5 M27,18.5 C30,15.5 35,16 37,19.5" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round"/><path d="M9,34 C16,36 33,36 42,33 C41,36 40,37 38,37 H13 C11,37 9.5,36 9,34 Z" fill="#000" opacity=".08"/></g>';
+const sunG = (x, y, r) => { let s = '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 2) + '" fill="url(#r-glow)"/><g stroke="#ecae38" stroke-width="' + (r * .3).toFixed(1) + '" stroke-linecap="round">'; for(let i = 0; i < 12; i++){ const a = i * Math.PI / 6, l = i % 2 ? 1.55 : 1.8; s += '<path d="M' + (x + Math.cos(a) * r * 1.3).toFixed(1) + ',' + (y + Math.sin(a) * r * 1.3).toFixed(1) + 'L' + (x + Math.cos(a) * r * l).toFixed(1) + ',' + (y + Math.sin(a) * r * l).toFixed(1) + '"/>'; } return s + '</g><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="url(#r-sun)" stroke="#dc9c2c" stroke-width=".7"/>'; };
+const dropP = (x, y, s) => '<path transform="translate(' + x + ',' + y + ') scale(' + s + ')" d="M0,-5 C-4,1 -3.5,4.5 0,4.5 C3.5,4.5 4,1 0,-5 Z" fill="url(#g-drop)"/>';
 function weatherIcon(sky, air){
-  const sun = '<circle cx="24" cy="24" r="14" fill="#f6dc8a" opacity=".35"/><circle cx="24" cy="24" r="9" fill="#e6b84a"/><circle cx="21" cy="21" r="3" fill="#fbe9ab" opacity=".85"/><g stroke="#e6b84a" stroke-width="3" stroke-linecap="round"><path d="M24 6v5M24 37v5M6 24h5M37 24h5M11 11l3.5 3.5M33.5 33.5L37 37M37 11l-3.5 3.5M14.5 33.5L11 37"/></g>';
-  const cloud = (c, dy) => '<g transform="translate(0,' + (dy || 0) + ')"><path d="M14 36h22a8 8 0 0 0 .6-15.97A11 11 0 0 0 15.4 22 7 7 0 0 0 14 36z" fill="' + c + '"/><path d="M14 36h22a8 8 0 0 0 .5-3H13z" fill="#000" opacity=".08"/><path d="M18 26q2-6 8-7" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none" stroke-linecap="round"/></g>';
   let inner = '';
-  if(sky === 'sunny') inner = sun;
-  else if(sky === 'cloudy') inner = '<circle cx="17" cy="16" r="10" fill="#f6dc8a" opacity=".35"/><circle cx="17" cy="16" r="7" fill="#e6b84a"/><circle cx="15" cy="14" r="2.2" fill="#fbe9ab" opacity=".85"/>' + cloud('#b9c2c7');
-  else if(sky === 'overcast') inner = '<g transform="translate(-6,-6) scale(.8)">' + cloud('#b3bcc1') + '</g>' + cloud('#9aa4aa');
-  else if(sky === 'rainy') inner = cloud('#8d9aa2', -6) + '<g stroke="#4f86a8" stroke-width="3" stroke-linecap="round"><path d="M17 36l-2 6M26 36l-2 6M35 36l-2 6"/></g><g stroke="#a8cbe0" stroke-width="1.2" stroke-linecap="round"><path d="M17 37l-1 2M26 37l-1 2M35 37l-1 2"/></g>';
-  else if(sky === 'typhoon') inner = '<circle cx="24" cy="24" r="19" fill="#5d7f93" opacity=".12"/><g fill="none" stroke="#5d7f93" stroke-width="3.2" stroke-linecap="round"><path d="M24 24m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M24 24 m-8 0 a8 8 0 0 1 8 -8 a12 12 0 0 1 12 12"/><path d="M24 24 m8 0 a8 8 0 0 1 -8 8 a12 12 0 0 1 -12 -12"/></g><path d="M12 12q4-5 10-5" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none" stroke-linecap="round"/>';
-  let extra = air ? '<g stroke="#8a7f6a" stroke-width="2.5" stroke-linecap="round"><path d="M6 42h14M24 42h18M10 46h26" opacity=".8"/></g>' : '';
+  if(sky === 'sunny') inner = sunG(24, 24, 11);
+  else if(sky === 'cloudy') inner = sunG(16, 16, 8) + cloudG('cw', 'translate(3,4)');
+  else if(sky === 'overcast') inner = cloudG('cg', 'translate(9,-5) scale(.8)') + cloudG('cg', 'translate(-3,5)');
+  else if(sky === 'rainy') inner = cloudG('cd', 'translate(0,-8)') + dropP(15, 37, .9) + dropP(25, 40, 1) + dropP(35, 36, .9) + dropP(20, 45, .6) + dropP(31, 45, .6);
+  else if(sky === 'typhoon') inner = '<circle cx="24" cy="24" r="21" fill="#7d99a8" opacity=".18"/><g fill="#5a7b8d"><path d="M24,10 C14,10 8,18 10,28 C11,21 16,17 22,17 C30,17 32,24 30,29 C36,24 35,10 24,10 Z"/><path d="M24,38 C34,38 40,30 38,20 C37,27 32,31 26,31 C18,31 16,24 18,19 C12,24 13,38 24,38 Z"/><path d="M24,10 C32,6 40,7 44,11 C38,10 33,12 30,15 Z M24,38 C16,42 8,41 4,37 C10,38 15,36 18,33 Z"/></g><circle cx="24" cy="24" r="3.4" fill="#eef3f5" stroke="#3f5a69" stroke-width="1.3"/>';
+  const extra = air ? '<g stroke="#8d7d5c" stroke-width="2.3" stroke-linecap="round" fill="none"><path d="M5,40 q5,-3 10,0 t10,0 t10,0 M12,45 q5,-3 10,0 t10,0 t10,0"/></g>' : '';
   return '<svg viewBox="0 0 48 48">' + inner + extra + '</svg>';
 }
 function deviceSVG(fmt){
-  if(fmt === 'news') return '<svg viewBox="0 0 80 80"><rect x="6" y="14" width="68" height="46" rx="6" fill="#3b3733"/><rect x="11" y="19" width="58" height="34" rx="3" fill="#c7d9df"/><circle cx="26" cy="30" r="6" fill="#7d93a0"/><path d="M14 53 q12 -18 24 0z" fill="#7d93a0"/><rect x="44" y="24" width="20" height="12" rx="2" fill="#f7f2e8"/><rect x="11" y="46" width="58" height="7" fill="#b4694f" opacity=".85"/><rect x="28" y="62" width="24" height="5" rx="2" fill="#3b3733"/></svg>';
-  if(fmt === 'phone') return '<svg viewBox="0 0 80 80"><rect x="22" y="6" width="36" height="68" rx="7" fill="#3b3733"/><rect x="26" y="14" width="28" height="52" rx="3" fill="#dfe6e3"/><rect x="28" y="20" width="24" height="16" rx="3" fill="#f7f2e8"/><circle cx="33" cy="28" r="3.5" fill="#4f86a8"/><rect x="39" y="24" width="11" height="2.5" rx="1" fill="#9a9488"/><rect x="39" y="29" width="8" height="2.5" rx="1" fill="#9a9488"/></svg>';
-  if(fmt === 'push') return '<svg viewBox="0 0 80 80"><rect x="6" y="18" width="68" height="40" rx="8" fill="#f7f2e8" stroke="#3b3733" stroke-width="2.5"/><rect x="6" y="18" width="10" height="40" rx="5" fill="#b4694f"/><path d="M40 28a8 8 0 0 0 -8 8v5l-3 4h22l-3 -4v-5a8 8 0 0 0 -8 -8z" fill="#3b3733"/><circle cx="40" cy="49" r="2.6" fill="#3b3733"/><circle cx="53" cy="27" r="4.5" fill="#b4694f"/></svg>';
-  return '<svg viewBox="0 0 80 80"><circle cx="20" cy="26" r="11" fill="#c9b99b"/><circle cx="20" cy="23" r="4" fill="#f7f2e8"/><path d="M12 33 q8 -8 16 0" fill="#f7f2e8"/><rect x="34" y="14" width="40" height="26" rx="9" fill="#a9c9a0"/><path d="M34 34 l-6 8 l12 -4z" fill="#a9c9a0"/><g fill="#3b3733"><circle cx="46" cy="27" r="2.4"/><circle cx="54" cy="27" r="2.4"/><circle cx="62" cy="27" r="2.4"/></g><rect x="22" y="48" width="42" height="18" rx="8" fill="#f7f2e8" stroke="#c4b9a2" stroke-width="2"/></svg>';
+  if(fmt === 'news') return '<svg viewBox="0 0 80 80"><path d="M28,66 h24 l4,6 H24 Z" fill="#4a453f"/><rect x="4" y="8" width="72" height="56" rx="5" fill="#2f2b28"/><rect x="4" y="8" width="72" height="3" rx="1.5" fill="#6b645c"/><rect x="8" y="13" width="64" height="45" rx="2" fill="url(#sky-cloudy)"/><path d="M40,20 C46,16 56,18 62,17 C67,22 65,30 68,36 C62,43 52,41 46,44 C42,38 44,28 40,20 Z" fill="#a8c0a0" stroke="#7f9a78" stroke-width=".8"/><g transform="translate(43,17) scale(.38)">' + sunG(24, 24, 11) + '</g><g transform="translate(51,27) scale(.4)">' + cloudG('cd', 'translate(0,-8)') + dropP(16, 38, 1) + dropP(28, 40, 1) + '</g><path d="M11,50 C12,40 17,38 23,38 C29,38 34,40 35,50 Z" fill="#46606f"/><path d="M20,38 L23,46 L26,38 Z" fill="#fff"/><path d="M22.2,40 h1.6 l1,6 l-1.8,2 l-1.8,-2 z" fill="#b0584a"/><ellipse cx="23" cy="30" rx="6" ry="7" fill="#f0d2b6"/><path d="M16.5,30 C15,20 31,20 29.5,30 C29,26 26,25 23,25.5 C20,25 17,26 16.5,30 Z" fill="#3d332d"/><path d="M20.5,33.5 q2.5,2 5,0" stroke="#9c4f45" fill="none" stroke-width=".9"/><rect x="8" y="50" width="64" height="8" fill="#b0584a"/><rect x="11" y="52" width="13" height="4" rx="1" fill="#fff"/><path d="M28,54 h38" stroke="#f3d6cf" stroke-width="1.6" stroke-dasharray="6 2"/><path d="M12,16 L30,13 L20,13 Z" fill="#fff" opacity=".35"/></svg>';
+  if(fmt === 'phone') return '<svg viewBox="0 0 80 80"><rect x="21" y="3" width="38" height="74" rx="8" fill="#2f2b28"/><rect x="22.5" y="4.5" width="35" height="71" rx="6.5" fill="none" stroke="#746c62" stroke-width=".8"/><rect x="24.5" y="8" width="31" height="64" rx="4.5" fill="url(#sky-sunny)"/><rect x="35" y="10" width="10" height="2.6" rx="1.3" fill="#2f2b28"/><g transform="translate(27,14) scale(.54)">' + sunG(16, 16, 8) + cloudG('cw', 'translate(3,4)') + '</g><rect x="27" y="41" width="26" height="12" rx="3" fill="#fff" opacity=".9"/><circle cx="32" cy="47" r="3" fill="#5a8fb0"/><path d="M37,45 h13 M37,49 h9" stroke="#8d8576" stroke-width="1.5" stroke-linecap="round"/><rect x="27" y="56" width="26" height="9" rx="3" fill="#fff" opacity=".65"/><path d="M31,60.5 h17" stroke="#8d8576" stroke-width="1.4" stroke-linecap="round"/><rect x="34" y="68" width="12" height="1.6" rx=".8" fill="#2f2b28" opacity=".6"/></svg>';
+  return '<svg viewBox="0 0 80 80"><rect x="6" y="17" width="68" height="46" rx="10" fill="#000" opacity=".12" transform="translate(0,2)"/><rect x="6" y="17" width="68" height="46" rx="10" fill="#fffdf8" stroke="#bdb4a3"/><path d="M40,24 C32,24 29,30 29,36 C29,43 26,45 25,48 H55 C54,45 51,43 51,36 C51,30 48,24 40,24 Z" fill="url(#g-straw)" stroke="#94804f"/><path d="M33,34 C33,30 36,28 39,27.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M36,51 a4,4 0 0 0 8,0 z" fill="#94804f"/><circle cx="40" cy="23" r="2.2" fill="#94804f"/><circle cx="54" cy="27" r="7" fill="#c0503f"/><path d="M54,23.5 V28" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="54" cy="31" r="1.2" fill="#fff"/><path d="M21,31 C18,35 18,40 21,44 M59,38 C61,40 61,43 59,46" stroke="#c9b98f" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 }
 
 
 /* ---------- 舞台場景：玄關＋窗戶（答完才拉開窗簾看天氣）---------- */
 function skyPane(x, y, w, h, p, k){
-  const sky = p.sky; let bg = '#cfe4ef', inner = '', tint = 0;
-  const cloud = (cx, cy, c, sc) => '<g transform="translate(' + cx + ',' + cy + ') scale(' + (sc || 1) + ')"><path d="M-14 6h22a6 6 0 0 0 .4-12A8 8 0 0 0 -12 -4 5 5 0 0 0 -14 6z" fill="' + c + '"/><path d="M-14 6h22a6 6 0 0 0 .3-2H-13z" fill="#000" opacity=".07"/><path d="M-9 -2q3-5 8-5" stroke="#fff" stroke-opacity=".55" stroke-width="1.2" fill="none" stroke-linecap="round"/></g>';
-  const drops = (c, fast) => '<g class="rain' + (fast ? ' fast' : '') + '" stroke="' + c + '" stroke-width="' + (fast ? 2 : 1.5) + '" stroke-linecap="round">' + [6, 15, 24, 33, 42].map((x2, i) => '<line x1="' + x2 + '" y1="' + (24 + (i % 2) * 6) + '" x2="' + (x2 - 2) + '" y2="' + (30 + (i % 2) * 6) + '" style="animation-delay:-' + (i * .17).toFixed(2) + 's"/>').join('') + '</g>';
-  if(sky === 'sunny'){ bg = '#cfe4ef'; inner = '<g class="sunr"><circle cx="30" cy="16" r="12" fill="#f6dc8a" opacity=".35"/><circle cx="30" cy="16" r="8" fill="#f0c85a"/><circle cx="27.5" cy="13.5" r="2.6" fill="#fbe9ab" opacity=".8"/><g stroke="#f0c85a" stroke-width="2.2" stroke-linecap="round"><path d="M30 3v3M30 26v3M17 16h3M40 16h3M21 7l2 2M37 23l2 2M39 7l-2 2M23 23l-2 2"/></g></g>'; }
-  else if(sky === 'cloudy'){ bg = '#d3e1e8'; inner = '<circle cx="15" cy="14" r="8" fill="#f6dc8a" opacity=".35"/><circle cx="15" cy="14" r="6" fill="#f0c85a"/>' + cloud(26, 24, '#fbfbf8', 1.1); }
-  else if(sky === 'overcast'){ bg = '#b9c3c8'; tint = .08; inner = cloud(16, 16, '#9fabb1', 1) + cloud(32, 26, '#d4dadd', 1.2); }
-  else if(sky === 'rainy'){ bg = '#93a3ad'; tint = .14; inner = cloud(16, 12, '#6f8089', 1.1) + cloud(32, 18, '#7f909a', 1.2) + drops('#e3eef4'); }
-  else { bg = '#697985'; tint = .22; inner = cloud(16, 10, '#46545d', 1.2) + cloud(33, 16, '#56656f', 1.2) + '<g class="rain fast" stroke="#dbe7ee" stroke-width="2" stroke-linecap="round">' + [4, 12, 20, 28, 36, 44].map((x2, i) => '<line x1="' + x2 + '" y1="' + (22 + (i % 3) * 5) + '" x2="' + (x2 - 6) + '" y2="' + (30 + (i % 3) * 5) + '" style="animation-delay:-' + (i * .11).toFixed(2) + 's"/>').join('') + '</g>'; }
-  const land = '<path d="M0 44Q12 34 26 41T48 37V58H0Z" fill="#c3cfc5" opacity=".75"/>'
-    + '<g fill="#b4bfc2" opacity=".85"><rect x="29" y="38" width="6" height="12"/><rect x="36" y="34" width="7" height="16"/><rect x="43" y="40" width="5" height="10"/></g><g fill="#fff" opacity=".45"><rect x="30.5" y="40" width="1.4" height="1.6"/><rect x="30.5" y="44" width="1.4" height="1.6"/><rect x="38" y="37" width="1.4" height="1.6"/><rect x="41" y="37" width="1.4" height="1.6"/><rect x="38" y="42" width="1.4" height="1.6"/><rect x="41" y="42" width="1.4" height="1.6"/></g>'
-    + '<path d="M0 48Q10 42 22 47T48 45V58H0Z" fill="#a9b7a0" opacity=".9"/><path d="M0 53Q14 50 26 53T48 52V58H0Z" fill="#94a58c"/><g fill="#7f9279"><circle cx="8" cy="49" r="3"/><rect x="7.4" y="50" width="1.2" height="4"/><circle cx="40" cy="50" r="2.4"/></g>';
-  const haze = p.air ? '<rect width="48" height="58" fill="#b8a77f" opacity=".42"/>' : '';
-  return '<svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" viewBox="0 0 48 58" preserveAspectRatio="xMidYMid slice"><rect width="48" height="58" fill="' + bg + '"/>' + land + '<rect width="48" height="58" fill="#1f2a33" opacity="' + tint + '"/>' + inner + haze + '</svg>';
+  const sky = p.sky; let inner = '', tint = 0;
+  const cl = (g, tx, ty, s) => '<g transform="translate(' + tx + ',' + ty + ') scale(' + s + ')">' + cloudG(g) + '</g>';
+  const rain = (fast) => { let s = '<g class="rain' + (fast ? ' fast' : '') + '" stroke="#e6f1f7" stroke-linecap="round">'; for(let i = 0; i < 13; i++){ const x2 = (i * 17) % 50, y2 = 14 + (i * 11) % 34; s += '<line x1="' + x2 + '" y1="' + y2 + '" x2="' + (x2 - (fast ? 5 : 1.5)) + '" y2="' + (y2 + 6) + '" stroke-width="' + (i % 3 ? .7 : 1.2) + '" opacity="' + (i % 3 ? .6 : .9) + '" style="animation-delay:-' + (i * .13).toFixed(2) + 's"/>'; } return s + '</g><g fill="#fff" opacity=".55"><circle cx="9" cy="22" r=".9"/><circle cx="31" cy="14" r=".7"/><circle cx="41" cy="33" r="1"/><circle cx="18" cy="38" r=".8"/><path d="M36,20 q-.8,2 0,6 q.8,-4 0,-6z"/></g>'; };
+  if(sky === 'sunny') inner = '<g class="sunr" style="transform-origin:32px 15px">' + sunG(32, 15, 7) + '</g>' + cl('cw', 0, 14, .32) + cl('cw', 24, 22, .24);
+  else if(sky === 'cloudy') inner = sunG(14, 12, 5.5) + cl('cw', 8, 2, .55) + cl('cw', 24, 13, .5) + cl('cw', -5, 16, .42);
+  else if(sky === 'overcast'){ tint = .07; inner = cl('cg', -6, -6, .75) + cl('cg', 16, -4, .8) + cl('cg', 2, 8, .62) + cl('cg', 26, 10, .55); }
+  else if(sky === 'rainy'){ tint = .15; inner = cl('cd', -8, -8, .8) + cl('cd', 15, -7, .85) + cl('cd', 2, 2, .6); }
+  else { tint = .26; inner = cl('cs', -8, -9, .9) + cl('cs', 14, -9, .95) + cl('cs', 0, 1, .7) + cl('cs', 24, 3, .6); }
+  const bld = (x2, y2, w2, h2, c) => { let s = '<rect x="' + x2 + '" y="' + y2 + '" width="' + w2 + '" height="' + h2 + '" fill="' + c + '"/><rect x="' + (x2 + w2 * .68) + '" y="' + y2 + '" width="' + (w2 * .32) + '" height="' + h2 + '" fill="#000" opacity=".1"/>'; for(let a = y2 + 1.5; a < y2 + h2 - 1.5; a += 2.3) for(let b = x2 + .9; b < x2 + w2 - .8; b += 1.9) s += '<rect x="' + b.toFixed(1) + '" y="' + a.toFixed(1) + '" width=".9" height="1.2" fill="' + (tint > .1 && (a + b) % 3 < 1.2 ? '#ffe3a0' : '#f4f8fa') + '" opacity=".75"/>'; return s; };
+  const tree = (x2, y2, r) => (sky === 'typhoon' ? '<g transform="rotate(-14 ' + x2 + ' ' + (y2 + 6) + ')">' : '<g>') + '<path d="M' + (x2 - .6) + ',' + y2 + ' h1.2 v7 h-1.2z" fill="#7b6448"/><circle cx="' + x2 + '" cy="' + y2 + '" r="' + r + '" fill="#6f8b66"/><circle cx="' + (x2 - r * .5) + '" cy="' + (y2 + r * .4) + '" r="' + (r * .7) + '" fill="#7f9b74"/><circle cx="' + (x2 + r * .1) + '" cy="' + (y2 - r * .4) + '" r="' + (r * .6) + '" fill="#91ab84"/></g>';
+  const land = '<path d="M0,40 C8,31 14,36 20,31 C27,26 33,34 38,32 C43,30 46,33 48,32 V58 H0 Z" fill="#a4b9c0" opacity=".85"/><path d="M0,44 C9,38 17,41 25,39 C33,37 41,41 48,38 V58 H0 Z" fill="#9db29c"/>'
+    + bld(3, 36, 6, 14, '#cfc6b6') + bld(10, 40, 5, 10, '#b9c0c0') + bld(30, 33, 6, 17, '#c3b9a8') + bld(37, 38, 7, 12, '#d6cbb7')
+    + '<path d="M0,48 C12,45 34,45 48,48 V58 H0 Z" fill="#8ba67f"/><path d="M20,58 C22,53 23,50 24,47.5 H27 C28,50 30,53 33,58 Z" fill="' + (tint > .1 ? '#8f9aa0' : '#d9ccb0') + '"/>' + (tint > .1 ? '<path d="M22,55 q4,-1.2 8,0" stroke="#dfe9ee" stroke-width=".8" fill="none"/>' : '') + tree(8, 48, 3.4) + tree(15, 50, 2.6) + tree(41, 49, 3.6) + tree(35, 51, 2.3);
+  const wet = sky === 'rainy' ? rain(false) : sky === 'typhoon' ? rain(true) : '';
+  const haze = p.air ? '<rect width="48" height="58" fill="#b7a270" opacity=".46"/><path d="M0,30 C12,26 24,34 48,28 V38 C30,42 14,36 0,40 Z" fill="#d8c69a" opacity=".45"/>' : '';
+  return '<svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" viewBox="0 0 48 58" preserveAspectRatio="xMidYMid slice"><rect width="48" height="58" fill="url(#sky-' + sky + ')"/>' + land + '<rect width="48" height="58" fill="#1f2a33" opacity="' + tint + '"/>' + inner + wet + haze + '<path d="M0,18 L16,0 H24 L0,28 Z" fill="#fff" opacity=".14"/></svg>';
 }
 function sceneSVG(periods, open){
   const wx = 14, wy = 38, ww = 96, wh = 116;
-  const fold = (x0, x1, c) => { let f = ''; for(let x = x0 + 5; x < x1; x += 7) f += '<path d="M' + x + ' ' + wy + 'V' + (wy + wh) + '" stroke="' + c + '" stroke-width="1.4" opacity=".55"/>'; return f; };
-  let win = '';
+  const bright = !open || !periods || !periods.some(p => p.sky === 'rainy' || p.sky === 'typhoon');
+  const drape = (x0, x1, tie) => {   // 一片有摺子的窗簾
+    const w = x1 - x0, n = Math.max(3, Math.round(w / 8)), dw = w / n; let s = '<path d="M' + x0 + ',' + (wy - 4) + ' H' + x1 + ' L' + x1 + ',' + (wy + wh - 2) + ' '; 
+    for(let i = n; i > 0; i--) s += 'Q' + (x0 + dw * (i - .5)).toFixed(1) + ',' + (wy + wh + 3) + ' ' + (x0 + dw * (i - 1)).toFixed(1) + ',' + (wy + wh - 2) + ' ';
+    s += 'Z" fill="url(#curt)"/>';
+    for(let i = 0; i < n; i++){ const a = x0 + dw * i; s += '<path d="M' + (a + dw * .62).toFixed(1) + ',' + (wy - 4) + ' h' + (dw * .38).toFixed(1) + ' V' + (wy + wh - 1) + ' h-' + (dw * .38).toFixed(1) + ' Z" fill="#5c6f55" opacity=".26"/><path d="M' + (a + dw * .25).toFixed(1) + ',' + (wy - 3) + ' V' + (wy + wh) + '" stroke="#fff" stroke-opacity=".26" stroke-width="1.5"/><circle cx="' + (a + dw / 2).toFixed(1) + '" cy="' + (wy - 9) + '" r="2.2" fill="none" stroke="#7d6640" stroke-width="1.2"/>'; }
+    return s + (tie ? '<path d="M' + x0 + ',' + (wy + 66) + ' q' + (w / 2) + ',5 ' + w + ',0 v6 q-' + (w / 2) + ',5 -' + w + ',0 z" fill="#c69a5f" stroke="#8c6a38" stroke-width=".8"/>' : '');
+  };
+  let win;
   if(open && periods){
     const n = periods.length, pw = ww / n;
-    win = '<g class="win-open">' + periods.map((p, i) => skyPane(wx + i * pw, wy, pw, wh, p, i)).join('') + (n > 1 ? '<rect x="' + (wx + ww / 2 - 1.5) + '" y="' + wy + '" width="3" height="' + wh + '" fill="#8a7a5c"/>' : '') + '</g>'
-      + '<path d="M' + wx + ' ' + wy + 'h16q-2 58 4 ' + wh + 'h-20z" fill="#b8c4b0"/><path d="M' + (wx + ww) + ' ' + wy + 'h-16q2 58 -4 ' + wh + 'h20z" fill="#a9b8a3"/>'
-      + fold(wx, wx + 16, '#8fa088') + fold(wx + ww - 16, wx + ww, '#8fa088')
-      + '<rect x="' + wx + '" y="' + (wy + 62) + '" width="17" height="5" rx="2.5" fill="#8a7a5c"/><rect x="' + (wx + ww - 17) + '" y="' + (wy + 62) + '" width="17" height="5" rx="2.5" fill="#8a7a5c"/>';
-  } else {
-    win = '<rect x="' + wx + '" y="' + wy + '" width="' + ww + '" height="' + wh + '" fill="#dfe6e8"/>'
-      + '<path d="M' + wx + ' ' + wy + 'h50q2 58 0 ' + wh + 'h-50z" fill="#b8c4b0"/><path d="M' + (wx + 48) + ' ' + wy + 'h48v' + wh + 'h-48z" fill="#a9b8a3"/>'
-      + fold(wx, wx + 50, '#8fa088') + fold(wx + 48, wx + 96, '#8fa088') + '<path d="M' + (wx + 49) + ' ' + wy + 'v' + wh + '" stroke="#8a9c84" stroke-width="2"/>';
-  }
-  const planks = (() => { let f = ''; for(let i = 0; i < 9; i++){ const x = 6 + i * 36; f += '<path d="M' + (150 + (x - 150) * .78) + ' 297L' + x + ' 340" stroke="#bfa97f" stroke-width="1.2" opacity=".7"/>'; } return f; })();
-  const wall = '<rect width="300" height="340" fill="#efe6d4"/>'
-    + '<rect y="196" width="300" height="96" fill="#e7dcc6"/><rect y="194" width="300" height="4" fill="#d6c8a8"/><g stroke="#d6c8a8" stroke-width="1.4"><path d="M60 204v80M120 204v80M180 204v80M240 204v80"/></g>';
-  const floor = '<rect y="296" width="300" height="44" fill="#dccdad"/>' + planks + '<path d="M0 316H300M0 330H300" stroke="#bfa97f" stroke-width="1" opacity=".5"/><rect y="289" width="300" height="9" fill="#cdb98f"/><rect y="289" width="300" height="2" fill="#e6d9b8"/><path d="M20 322q60-6 120-2" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round" fill="none"/>';
-  const door = '<rect x="266" y="50" width="44" height="242" rx="3" fill="#b9a47a"/><rect x="270" y="54" width="40" height="236" rx="2" fill="#cdb98f" stroke="#a8946b" stroke-width="2"/><rect x="276" y="64" width="34" height="86" rx="2" fill="none" stroke="#b09a70" stroke-width="2"/><rect x="276" y="162" width="34" height="112" rx="2" fill="none" stroke="#b09a70" stroke-width="2"/><circle cx="280" cy="176" r="3.8" fill="#8a7a5c"/><circle cx="279" cy="175" r="1.3" fill="#d9c9a0"/><rect x="272" y="104" width="3" height="10" rx="1.5" fill="#a8946b"/><rect x="272" y="236" width="3" height="10" rx="1.5" fill="#a8946b"/>';
-  const sill = '<rect x="' + (wx - 4) + '" y="' + (wy - 4) + '" width="' + (ww + 8) + '" height="' + (wh + 8) + '" fill="none" stroke="#8a7a5c" stroke-width="5" rx="2"/><rect x="' + (wx - 8) + '" y="' + (wy + wh + 3) + '" width="' + (ww + 16) + '" height="7" rx="2" fill="#a58b5e"/><rect x="' + (wx - 8) + '" y="' + (wy + wh + 3) + '" width="' + (ww + 16) + '" height="2" rx="1" fill="#c9ae80"/>'
-    + '<path d="M' + (wx - 4) + ' ' + (wy - 10) + 'h' + (ww + 8) + '" stroke="#8c7550" stroke-width="3" stroke-linecap="round"/><circle cx="' + (wx - 5) + '" cy="' + (wy - 10) + '" r="3" fill="#8c7550"/><circle cx="' + (wx + ww + 5) + '" cy="' + (wy - 10) + '" r="3" fill="#8c7550"/>'
-    + '<path d="M' + (wx + 6) + ' ' + (wy + wh - 6) + 'v-2" stroke="none"/><g transform="translate(' + (wx + 4) + ',' + (wy + wh + 3) + ')"><path d="M2 0h14l-2 -12h-10z" fill="#c9a07a"/><rect x="1" y="-14" width="16" height="3" rx="1.5" fill="#b98c66"/><path d="M9 -14q-7 -8 -4 -14q5 4 4 14M9 -14q8 -6 7 -13q-6 3 -7 13M9 -14q0 -10 3 -16q3 8 -3 16" fill="#8aa07c"/></g>';
-  const rack = '<g transform="translate(8,246)"><rect x="0" y="0" width="64" height="44" rx="3" fill="#cdb98f" stroke="#a8946b" stroke-width="2"/><path d="M2 22h60" stroke="#a8946b" stroke-width="2"/><rect x="0" y="40" width="64" height="4" rx="1" fill="#b09a70"/>'
-    + '<g stroke="#3b3733" stroke-width="1"><rect x="6" y="9" width="20" height="11" rx="5" fill="#f4efe6"/><rect x="30" y="9" width="20" height="11" rx="5" fill="#f4efe6"/></g><path d="M8 18h16M32 18h16" stroke="#3b3733" stroke-width="2.4" stroke-linecap="round"/><g fill="#6f95a3"><rect x="8" y="31" width="22" height="7" rx="3.5"/><rect x="34" y="31" width="22" height="7" rx="3.5"/></g></g>';
-  const stand = '<g transform="translate(232,236)"><path d="M3 12h26l-3 44q0 3 -3 3h-14q-3 0 -3 -3z" fill="#bfae8a" stroke="#a8946b" stroke-width="1.6"/><path d="M5 22h22M6 36h20" stroke="#a8946b" stroke-width="1.2"/><path d="M10 12L8 -6q0 -5 5 -5" fill="none" stroke="#5a5048" stroke-width="3" stroke-linecap="round"/><path d="M20 12L24 -14" stroke="#476678" stroke-width="3" stroke-linecap="round"/><path d="M24 -14l-4 -3" stroke="#476678" stroke-width="3" stroke-linecap="round"/></g>';
-  const hooks = '<g transform="translate(228,118)"><rect x="0" y="0" width="38" height="7" rx="3" fill="#a58b5e"/><rect x="0" y="0" width="38" height="2" rx="1" fill="#c9ae80"/><g fill="#8a7a5c"><circle cx="8" cy="3.5" r="2.2"/><circle cx="19" cy="3.5" r="2.2"/><circle cx="30" cy="3.5" r="2.2"/></g><path d="M30 5v4" stroke="#8a7a5c" stroke-width="2"/><path d="M24 9h12l2 22q0 4 -4 4h-8q-4 0 -4 -4z" fill="#a9b8a3" stroke="#8fa088" stroke-width="1.4"/><path d="M28 9q2 -4 4 0" fill="none" stroke="#8fa088" stroke-width="1.6"/></g>';
-  return wall + floor + door + win + sill + rack + stand + hooks
-    + '<ellipse cx="150" cy="304" rx="64" ry="9" fill="#a8946b" opacity=".45"/>';
+    win = '<g class="win-open">' + periods.map((p, i) => skyPane(wx + i * pw, wy, pw, wh, p, i)).join('') + '</g>' + '<path d="M' + (wx + ww / 2 - 2) + ',' + wy + ' h4 v' + wh + ' h-4 z" fill="' + F('wood') + '" stroke="#87704a" stroke-width=".7"/>' + (n > 1 ? '' : '<path d="M' + wx + ',' + (wy + 57) + ' h' + ww + ' v3 h-' + ww + ' z" fill="' + F('wood') + '" stroke="#87704a" stroke-width=".6"/>') + drape(wx - 3, wx + 14, true) + drape(wx + ww - 14, wx + ww + 3, true);
+  } else win = '<rect x="' + wx + '" y="' + wy + '" width="' + ww + '" height="' + wh + '" fill="#dfe6e8"/>' + drape(wx - 2, wx + 48.5, false) + drape(wx + 47.5, wx + ww + 2, false);
+  const wall = '<rect width="300" height="340" fill="url(#wallg)"/><g stroke="#d9ccb0" stroke-opacity=".5" stroke-width="1">' + [24, 48, 72, 96, 120, 144, 168, 192, 216, 240].map(x => '<path d="M' + x + ',0 V200"/>').join('') + '</g>'
+    + '<rect y="200" width="300" height="92" fill="#e3d6bb"/>' + [2, 62, 122, 182, 242].map(x => '<rect x="' + (x + 5) + '" y="211" width="48" height="70" fill="#ebe0c8" stroke="#c9b991" stroke-width="1"/><path d="M' + (x + 6) + ',280 V212 H' + (x + 52) + '" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/>').join('') + '<rect y="195" width="300" height="7" fill="' + F('wood') + '"/><path d="M0,195.5 H300" stroke="#f3e6c6" stroke-width="1"/><path d="M0,203 H300" stroke="#000" stroke-opacity=".1" stroke-width="2"/>';
+  const planks = (() => { let f = ''; for(let i = 0; i < 12; i++){ const x = -40 + i * 35; f += '<path d="M' + (150 + (x - 150) * .74).toFixed(1) + ',297 L' + x + ',340" stroke="#94784a" stroke-width="1" opacity=".55"/><path d="M' + (150 + (x + 12 - 150) * .8).toFixed(1) + ',306 q4,8 2,22" stroke="#94784a" stroke-width=".7" fill="none" opacity=".3"/>'; } return f + '<path d="M10,312 H46 M84,322 H128 M176,309 H214 M224,327 H280" stroke="#94784a" stroke-width=".9" opacity=".5"/>'; })();
+  const floor = '<rect y="296" width="300" height="44" fill="url(#floorg)"/>' + planks + '<rect y="287" width="300" height="10" fill="' + F('wood') + '" stroke="#87704a" stroke-width=".6"/><path d="M0,288.5 H300" stroke="#f3e6c6" stroke-width="1.2"/>'
+    + '<ellipse cx="150" cy="319" rx="98" ry="16" fill="#5b4a2e" opacity=".14"/><ellipse cx="150" cy="317" rx="97" ry="15.5" fill="#d9d2c0"/><ellipse cx="150" cy="317" rx="90" ry="13.5" fill="none" stroke="#8fa38a" stroke-width="2.4"/><ellipse cx="150" cy="317" rx="82" ry="11.5" fill="none" stroke="#8fa38a" stroke-width="1" stroke-dasharray="4 3"/>';
+  const light = bright ? '<path d="M' + (wx + 10) + ',' + (wy + wh) + ' H' + (wx + ww) + ' L200,340 H70 Z" fill="url(#g-light)" opacity=".55"/>' : '';
+  const door = '<rect x="258" y="46" width="60" height="250" fill="#000" opacity=".08"/><rect x="264" y="44" width="50" height="248" rx="2" fill="' + F('wood') + '" stroke="#87704a"/><rect x="260" y="38" width="54" height="8" rx="2" fill="#b99c69" stroke="#87704a"/><g stroke="#87704a" stroke-opacity=".35" fill="none" stroke-width=".8"><path d="M270,60 C268,110 273,170 270,284 M294,52 C297,120 291,200 295,288"/></g><rect x="273" y="58" width="36" height="92" rx="1.5" fill="#d3bb8c" stroke="#8f7648"/><path d="M274,149 V59 H309" stroke="#f3e6c6" stroke-width="1.2" fill="none"/><rect x="273" y="164" width="36" height="114" rx="1.5" fill="#d3bb8c" stroke="#8f7648"/><path d="M274,277 V165 H309" stroke="#f3e6c6" stroke-width="1.2" fill="none"/><rect x="266.5" y="148" width="4" height="24" rx="2" fill="#6b5a3c"/><path d="M267.7,150 v18" stroke="#d9c9a0" stroke-width="1"/>';
+  const sill = '<path d="M' + (wx - 6) + ',' + (wy - 4) + ' h' + (ww + 12) + ' v' + (wh + 8) + ' h-' + (ww + 12) + ' z M' + wx + ',' + wy + ' v' + wh + ' h' + ww + ' v-' + wh + ' z" fill="' + F('wood') + '" fill-rule="evenodd" stroke="#87704a" stroke-width=".8"/>';
+  const front = '<path d="M' + (wx - 10) + ',' + (wy + wh + 2) + ' h' + (ww + 20) + ' v7 h-' + (ww + 20) + ' z" fill="' + F('wood') + '" stroke="#87704a" stroke-width=".8"/><path d="M' + (wx - 9) + ',' + (wy + wh + 3) + ' h' + (ww + 18) + '" stroke="#f3e6c6" stroke-width="1"/><path d="M' + (wx - 10) + ',' + (wy + wh + 10) + ' h' + (ww + 20) + '" stroke="#000" stroke-opacity=".12" stroke-width="2.4"/>'
+    + '<path d="M' + (wx - 8) + ',' + (wy - 11) + ' h' + (ww + 16) + '" stroke="#7d6640" stroke-width="3.2" stroke-linecap="round"/><path d="M' + (wx - 8) + ',' + (wy - 12) + ' h' + (ww + 16) + '" stroke="#c9ae80" stroke-width=".9" stroke-linecap="round"/><circle cx="' + (wx - 9) + '" cy="' + (wy - 11) + '" r="3.6" fill="#7d6640"/><circle cx="' + (wx + ww + 9) + '" cy="' + (wy - 11) + '" r="3.6" fill="#7d6640"/>'
+    + '<g transform="translate(' + (wx + 6) + ',' + (wy + wh + 2) + ')"><g stroke="#5f7a55" stroke-width=".7"><path d="M9,-13 C1,-17 -3,-25 -2,-31 C5,-29 9,-21 9,-13 Z" fill="#86a37a"/><path d="M9,-13 C17,-17 22,-24 21,-31 C14,-29 9,-21 9,-13 Z" fill="#6f8f66"/><path d="M9,-13 C4,-22 5,-32 9,-38 C13,-32 14,-22 9,-13 Z" fill="#9bb58d"/><path d="M9,-13 C3,-13 -3,-16 -6,-20 C0,-22 6,-19 9,-13 Z M9,-13 C15,-13 21,-15 24,-20 C18,-22 12,-19 9,-13 Z" fill="#7b996f"/></g><path d="M9,-14 V-36 M9,-14 C5,-19 1,-25 -1,-29 M9,-14 C13,-19 17,-25 20,-29" stroke="#d9e6cf" stroke-width=".6" fill="none"/><path d="M1,-12 H17 L15,0 H3 Z" fill="#c98c68" stroke="#96603f" stroke-width=".8"/><path d="M0,-14 H18 V-10 H0 Z" fill="#d99f7b" stroke="#96603f" stroke-width=".8"/><path d="M4,-9 L5,-1" stroke="#fff" stroke-opacity=".4" stroke-width="1.5"/></g>';
+  const pic = '<g transform="translate(206,40)"><rect x="1.5" y="2.5" width="36" height="44" fill="#000" opacity=".12"/><rect width="36" height="44" fill="' + F('wood') + '" stroke="#87704a" stroke-width=".8"/><rect x="4" y="4" width="28" height="36" fill="#f8f4ea"/><circle cx="23" cy="14" r="4" fill="#e0a07f"/><path d="M4,30 C10,21 14,20 18,26 C22,20 27,22 32,28 V40 H4 Z" fill="#8fa9a5"/><path d="M4,34 C12,29 22,32 32,33 V40 H4 Z" fill="#a9bb98"/></g>';
+  const shoe = (x, y, c, c2) => '<g transform="translate(' + x + ',' + y + ')"><path d="M0,9 C-1,4 1,1 4,1 C7,1 8,4 12,5 C17,6 20,7 20,10 V12 H0 Z" fill="' + c + '" stroke="#5b5044" stroke-width=".8"/><path d="M-.5,11 H20.5 V13.5 H-.5 Z" fill="' + c2 + '" stroke="#5b5044" stroke-width=".7"/><path d="M8,4 l2,-1.5 M10,5 l2,-1.5" stroke="#5b5044" stroke-width=".8"/></g>';
+  const rack = '<g transform="translate(6,240)"><ellipse cx="36" cy="53" rx="42" ry="5" fill="url(#r-shadow)"/><rect x="0" y="0" width="70" height="52" rx="2" fill="#a98e5e"/><rect x="4" y="5" width="62" height="19" fill="#7d6640"/><rect x="4" y="28" width="62" height="19" fill="#7d6640"/><rect x="4" y="5" width="62" height="5" fill="#000" opacity=".18"/><rect x="4" y="28" width="62" height="5" fill="#000" opacity=".18"/><path d="M-2,-3 H72 V3 H-2 Z" fill="' + F('wood') + '" stroke="#87704a" stroke-width=".8"/><path d="M0,3 V52 H4 V3 M66,3 V52 H70 V3 M4,24 H66 V28 H4 Z M4,47 H66 V52 H4 Z" fill="' + F('wood') + '" stroke="#87704a" stroke-width=".7"/>' + shoe(9, 10.5, '#f3efe7', '#fff') + shoe(37, 10.5, '#f3efe7', '#fff') + shoe(9, 33.5, '#8d5f3b', '#4a3524') + shoe(37, 33.5, '#8d5f3b', '#4a3524') + '<path d="M44,-3 h18 l-2,-9 h-14 z" fill="#d8c9a8" stroke="#a08b5e" stroke-width=".8"/><path d="M46,-9 h14 M45.5,-6 h15" stroke="#a08b5e" stroke-width=".7"/></g>';
+  const stand = '<g transform="translate(228,234)"><ellipse cx="17" cy="60" rx="20" ry="4.5" fill="url(#r-shadow)"/><path d="M11,20 L7,-14 C6,-22 16,-22 15,-15" fill="none" stroke="#8a5f38" stroke-width="3" stroke-linecap="round"/><path d="M6,22 L8,-4 L12,-4 L17,22 Z" fill="' + F('red') + '" stroke="#6e3027" stroke-width=".8"/><path d="M20,22 L23,-8 L27,-8 L29,22 Z" fill="' + F('navy') + '" stroke="#31505f" stroke-width=".8"/><path d="M25,-8 L26,-21" stroke="#4a3f36" stroke-width="2.4" stroke-linecap="round"/><path d="M3,12 H31 L28,58 C27,61 7,61 6,58 Z" fill="' + F('straw') + '" stroke="#94804f"/><path d="M3,12 H31 L28,58 C27,61 7,61 6,58 Z" fill="url(#p-straw)"/><ellipse cx="17" cy="12" rx="14.5" ry="3" fill="none" stroke="#94804f" stroke-width="2.4"/></g>';
+  const hooks = '<g transform="translate(214,108)"><path d="M0,0 H44 V9 H0 Z" fill="' + F('wood') + '" stroke="#87704a" stroke-width=".8"/><path d="M1,1 H43" stroke="#f3e6c6" stroke-width=".9"/>' + [8, 22, 36].map(x => '<path d="M' + x + ',5 v5 q0,4 4,3" fill="none" stroke="#5a4a33" stroke-width="2" stroke-linecap="round"/><circle cx="' + x + '" cy="4.5" r="1.8" fill="#5a4a33"/>').join('') + '<path d="M22,13 C20,18 18,22 16,26 M24,13 C27,18 30,22 32,26" stroke="#b9a27c" stroke-width="1.8" fill="none"/><path d="M12,26 H36 L38,58 C38,61 10,61 10,58 Z" fill="#e9dfc8" stroke="#b3a27f" stroke-width=".9"/><path d="M24,34 c-6,3 -6,10 0,12 c6,-2 6,-9 0,-12z" fill="#8fa38a"/><path d="M24,36 v14" stroke="#6f8567" stroke-width=".9"/><path d="M14,30 l-1,26 M33,30 l2,26" stroke="#000" stroke-opacity=".08" stroke-width="1.5"/></g>';
+  return wall + floor + light + door + win + sill + front + pic + hooks + rack + stand + '<ellipse cx="150" cy="306" rx="58" ry="8" fill="url(#r-shadow)"/>';
 }
 function stageSVG(g, o, mood, periods, open){
-  return '<svg viewBox="0 0 300 340" role="img" aria-label="character">' + sceneSVG(periods, open) + '<g class="chg"><svg x="40" y="6" width="220" height="296" viewBox="0 0 240 322">' + charG(g, o, mood) + '</svg></g></svg>';
+  return '<svg viewBox="0 0 300 340" preserveAspectRatio="xMidYMax meet" role="img" aria-label="character">' + sceneSVG(periods, open) + '<g class="chg"><svg x="40" y="22" width="220" height="296" viewBox="0 0 240 322">' + charG(g, o, mood) + '</svg></g></svg>';
 }
 function bannerSVG(){
-  return '<svg class="banner" viewBox="0 0 320 96" aria-hidden="true">'
-    + '<g class="sunr" style="transform-origin:44px 42px"><circle cx="44" cy="42" r="15" fill="#f0c85a"/><g stroke="#f0c85a" stroke-width="3" stroke-linecap="round"><path d="M44 16v6M44 62v6M18 42h6M64 42h6M26 24l4 4M58 56l4 4M62 24l-4 4M30 56l-4 4"/></g></g>'
-    + '<path d="M82 60h46a12 12 0 0 0 1-24 16 16 0 0 0-31-4 11 11 0 0 0-16 28z" fill="#fbfbf8" stroke="#c4b9a2" stroke-width="1.5"/>'
-    + '<path d="M118 76l-3 9M130 76l-3 9M142 76l-3 9" stroke="#6f93aa" stroke-width="3" stroke-linecap="round"/>'
-    + '<g transform="translate(176,18)"><path d="M0 28a30 30 0 0 1 60 0z" fill="#6f93aa"/><path d="M0 28q7-8 15 0q7-8 15 0q7-8 15 0q7-8 15 0" fill="none" stroke="#dfeaf0" stroke-width="1.4"/><path d="M30 28v34a5 5 0 0 1-10 0" fill="none" stroke="#3b3733" stroke-width="3" stroke-linecap="round"/></g>'
-    + '<g transform="translate(266,8)"><path d="M26 10V7a4 4 0 1 0-4-4" fill="none" stroke="#8c7550" stroke-width="2.2" stroke-linecap="round"/><path d="M26 10L4 26h44z" fill="none" stroke="#8c7550" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 30q18-9 36 0l5 6-7 4-2-4v40H12V36l-2 4-7-4z" fill="#b4694f" opacity=".9"/><path d="M26 31v47" stroke="#8f4a36" stroke-width="2"/></g>'
-    + '</svg>';
+  return '<svg class="banner" viewBox="0 0 320 96" aria-hidden="true"><g class="sunr" style="transform-origin:44px 44px">' + sunG(44, 44, 18) + '</g><g transform="translate(66,8) scale(1.55)">' + cloudG('cw') + '</g>' + dropP(96, 80, 1.3) + dropP(112, 86, 1.3) + dropP(128, 79, 1.3)
+    + '<g transform="translate(94,1) scale(.5)">' + LAYER.umbrella() + '</g><g transform="translate(214,-22) scale(.6)">' + line('M100,72 V66 C107,64 106,54 99,55 C95,56 95,60 96,61', '#87704a', 3) + line('M100,72 L62,92 M100,72 L138,92', '#87704a', 4) + LAYER.tee() + '</g></svg>';
 }
 function frameHTML(){
   const fmt = G.scn.fmt, f = FMT_LABEL[fmt];
@@ -905,7 +1032,7 @@ const G = {char: lsGet('hg.weather.char') === 'girl' ? 'girl' : 'boy', level: 1,
   outfit: EMPTY(), phase: 'dress', attempts: 0, peeked: false, revealed: false, mood: 'idle', tab: 'top', lastType: null, results: [], t0: 0, friend: 0};
 const show = id => ['sStart', 'sPlay', 'sEnd'].forEach(s => $(s).classList.toggle('hidden', s !== id));
 let CUR = 'sStart';
-function go(id){ CUR = id; show(id); document.body.classList.toggle('start', id === 'sStart'); window.scrollTo(0, 0); }
+function go(id){ CUR = id; show(id); document.body.classList.toggle('start', id === 'sStart'); document.body.classList.toggle('playing', id === 'sPlay'); window.scrollTo(0, 0); $('app').scrollTop = 0; }
 
 /* ---------- 首頁 ---------- */
 function renderStart(){
@@ -939,7 +1066,7 @@ function nextRound(){
   G.scn = genScenario(G.level, G.deck[G.round - 1], G.lastType); G.lastType = G.scn.type;
   G.phrase = say(G.scn);
   G.friend = rint(0, FRIEND_NAMES.length - 1);
-  G.outfit = EMPTY(); G.phase = 'dress'; G.attempts = 0; G.peeked = false; G.revealed = false; G.mood = 'idle'; G.tab = 'top';
+  G.outfit = EMPTY(); G.wrong = null; G.phase = 'dress'; G.attempts = 0; G.peeked = false; G.revealed = false; G.mood = 'idle'; G.tab = 'top';
   buildPlay(); go('sPlay');
   setTimeout(playPhrase, 450);
 }
@@ -949,9 +1076,9 @@ function tabKey(s){ return {top:'tTop', outer:'tOuter', bottom:'tBottom', shoes:
 function buildPlay(){
   $('sPlay').innerHTML =
     '<div class="topbar"><span class="pill">' + esc(conv('第')) + ' ' + G.round + ' / ' + ROUNDS + '</span><span class="pill">⭐ <span id="scoreNow">' + G.score + '</span></span><span class="sp"></span><button class="iconbtn" id="bHome" aria-label="home">⌂</button><button class="iconbtn" id="bSet2" aria-label="settings">⚙</button></div>'
-    + '<div class="play-wrap"><div>' + frameHTML()
+    + '<div class="play-wrap"><div class="play-main" id="playScroll">' + frameHTML()
     + '<div id="say"></div><div class="stage" id="stage"></div></div>'
-    + '<div><div class="closet"><div class="rail"></div><div class="tabs" id="tabs"></div><div class="grid" id="grid"></div></div><div class="msg" id="msg"></div><div class="actions" id="actions"></div></div></div>';
+    + '<div class="play-side"><div class="closet"><div class="rail"></div><div class="tabs" id="tabs"></div><div class="grid" id="grid"></div></div><div class="msg" id="msg"></div><div class="actions" id="actions"></div></div></div>';
   $('bListen').onclick = playPhrase;
   $('bPeek').onclick = () => { if(G.phase === 'done') return; G.peeked = true; renderSay(); };
   $('bHome').onclick = () => { try{ speechSynthesis.cancel(); }catch(e){} renderStart(); go('sStart'); };
@@ -976,20 +1103,23 @@ function renderSay(){
 function renderStage(){
   const st = $('stage'); if(!st) return;
   st.className = 'stage' + (G.mood === 'cold' ? ' shiver' : G.mood === 'happy' ? ' hop' : '');
-  st.innerHTML = stageSVG(G.char, G.outfit, G.mood, G.scn ? G.scn.periods : null, !!G.revealed);
+  st.innerHTML = stageSVG(G.char, G.outfit, G.mood, G.scn ? G.scn.periods : null, !!G.revealed)
+    + (G.phase === 'done' && G.results.length && G.results[G.results.length - 1].pts === 0 ? '<div class="refchip">' + ui('answer') + '</div>' : '');
 }
 function renderTabs(){
   $('tabs').innerHTML = SLOTS.map(s => {
     const worn = s === 'acc' ? G.outfit.acc.length > 0 : !!G.outfit[s];
     return '<button class="tab ' + (G.tab === s ? 'on' : '') + '" data-tab="' + s + '">' + ui(tabKey(s)) + (worn ? '<span class="dot" style="background:' + (G.tab === s ? '#fff' : 'var(--accent)') + '"></span>' : '') + '</button>';
   }).join('');
-  $('tabs').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { G.tab = b.dataset.tab; renderTabs(); renderGrid(); });
+  $('tabs').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { G.tab = b.dataset.tab; renderTabs(); renderGrid(); $('grid').scrollLeft = 0; });
 }
 function isWorn(id){ const it = ITEMS[id]; return it.slot === 'acc' ? G.outfit.acc.includes(id) : G.outfit[it.slot] === id; }
 function renderGrid(){
   ALLOW_SKIRT = G.char === 'girl';
-  $('grid').dataset.slot = G.tab;
+  const sx = $('grid').scrollLeft; $('grid').dataset.slot = G.tab;
   $('grid').innerHTML = BY_SLOT[G.tab].filter(id => id !== 'skirt' || G.char === 'girl').map(id => '<button class="item ' + (isWorn(id) ? 'on' : '') + '" data-id="' + id + '">' + iconSVG(id) + '<div>' + itemName(id) + '</div>' + (itemTr(id) ? '<small class="tr">' + esc(itemTr(id)) + '</small>' : '') + '</button>').join('');
+  $('grid').scrollLeft = sx;
+  $('sPlay').classList.toggle('done', G.phase === 'done');
   $('grid').querySelectorAll('[data-id]').forEach(b => b.onclick = () => onItem(b.dataset.id));
 }
 function onItem(id){
@@ -1013,28 +1143,35 @@ function renderActions(){
   if($('bNext')) $('bNext').onclick = () => G.round >= ROUNDS ? endGame() : nextRound();
   if($('bGo')) $('bGo').onclick = onGo;
 }
+// 記下這一題，結算時複習用
+function keep(pts, why){ G.results.push({pts, scn: G.scn, phrase: G.phrase, outfit: Object.assign({}, G.outfit, {acc: G.outfit.acc.slice()}), why: G.wrong && pts ? G.wrong.why.concat(why) : why}); }
 function onGo(){
   if(G.phase === 'done') return;
   const P = check(G.outfit, G.scn);
   G.revealed = false;
+  if(P[0] === 'incomplete'){   // 還沒穿好就按到出門：只提醒，不扣機會
+    sfxBad(); renderMsg(msgHTML('info', [MSG.incomplete()])); return;
+  }
+  if(G.attempts === 0) G.wrong = P.length ? {outfit: Object.assign({}, G.outfit, {acc: G.outfit.acc.slice()}), why: P.slice(0, 3)} : null;
   if(!P.length){
-    const pts = Math.max(0, (G.attempts === 0 ? 10 : 6) - (G.peeked ? 3 : 0));
-    G.score += pts; G.results.push(pts); G.phase = 'done'; G.revealed = true; G.mood = 'happy'; sfxOk();
-    renderMsg(msgHTML('ok', [pick(OKMSG)()]) + (tips(G.outfit, G.scn).length ? msgHTML('info', tips(G.outfit, G.scn).map(c => MSG[c]())) : '') + '<div class="big" style="font-size:1.3rem">+' + pts + ' ' + esc(Settings.lang === 'zh' ? conv('分') : (Settings.lang === 'es' ? 'pts' : 'pts')) + '</div>');
+    const E = extras(G.outfit, G.scn), pts = pointsFor(G.attempts, G.peeked, E.length);
+    G.score += pts; keep(pts, E); G.phase = 'done'; G.revealed = true; G.mood = 'happy'; sfxOk();
+    renderMsg(msgHTML('ok', [pick(OKMSG)()]) + (tips(G.outfit, G.scn).concat(E).length ? msgHTML('info', tips(G.outfit, G.scn).concat(E).map(c => MSG[c](G.scn))) : '') + '<div class="big" style="font-size:1.3rem">+' + pts + ' ' + esc(Settings.lang === 'zh' ? conv('分') : (Settings.lang === 'es' ? 'pts' : 'pts')) + '</div>');
   } else if(G.attempts === 0){
     G.attempts = 1; G.phase = 'wrong'; sfxBad();
     const first = P.find(x => MOOD_OF[x]);
     G.mood = first ? MOOD_OF[first] : 'sad';
-    renderMsg(msgHTML('bad', P.slice(0, 2).map(c => MSG[c]())) + '<div style="margin-top:6px;color:var(--ink2);font-size:.9rem">' + (Settings.lang === 'es' ? 'Cambia la ropa y vuelve a intentarlo.' : Settings.lang === 'en' ? 'Change your outfit and try again.' : esc(conv('換一換，再試一次。'))) + '</div>');
+    renderMsg(msgHTML('bad', P.slice(0, 2).map(c => MSG[c](G.scn))) + '<div style="margin-top:6px;color:var(--ink2);font-size:.9rem">' + (Settings.lang === 'es' ? 'Cambia la ropa y vuelve a intentarlo.' : Settings.lang === 'en' ? 'Change your outfit and try again.' : esc(conv('換一換，再試一次。'))) + '</div>');
   } else {
     sfxBad();
     const sol = solve(G.scn);
     if(sol) G.outfit = {top: sol.top, outer: sol.outer, bottom: sol.bottom, shoes: sol.shoes, acc: sol.acc.slice()};
-    G.score += 0; G.results.push(0); G.phase = 'done'; G.revealed = true; G.mood = 'sad';
-    renderMsg('<div class="msgbox info"><b>' + ui('answer', {notr: true}) + '</b>' + (Settings.lang === 'zh' ? '' : '<small class="tr">' + esc(Settings.lang === 'es' ? UI.answer[1] : UI.answer[2]) + '</small>') + '</div>');
+    keep(0, P.slice(0, 3)); G.phase = 'done'; G.revealed = true; G.mood = 'sad';
+    renderMsg(msgHTML('bad', P.slice(0, 3).map(c => MSG[c](G.scn))));
     setTimeout(() => { G.mood = 'happy'; renderStage(); }, 700);
   }
   $('scoreNow').textContent = G.score;
+  const sc = $('playScroll'); if(sc && G.phase === 'done') sc.scrollTop = 0;
   renderSay(); renderStage(); renderTabs(); renderGrid(); renderActions();
 }
 
@@ -1087,6 +1224,12 @@ async function doShare(total){
 }
 
 /* ---------- 結束 ---------- */
+function reviewHTML(){
+  const rows = G.results.map((r, i) => ({r, i})).filter(x => x.r.why.length || x.r.pts === 0);
+  if(!rows.length) return '';
+  return '<div class="card review"><h2>' + ui('review') + '</h2>' + rows.map(({r, i}) => '<div class="rv"><div class="rvtop"><span class="pill">' + esc(conv('第')) + ' ' + (i + 1) + '</span><span class="wicons">' + r.scn.periods.map(p => '<span class="wi">' + weatherIcon(p.sky, p.air) + p.t + '°C</span>').join('') + '</span><span class="sp"></span><button class="btn main" data-say="' + i + '" aria-label="' + esc(uiTxt('listen')) + '">🔊</button></div>'
+    + '<div class="rvbody"><div class="rvpic">' + charSVG(G.char, r.outfit, 'happy') + '<small class="rvcap">' + ui('answer') + '</small></div><div class="rvtxt"><div class="say">' + segsHTML(r.phrase.segs) + (transOf(r.phrase) ? '<div class="trl">' + esc(transOf(r.phrase)) + '</div>' : '') + '</div>' + msgHTML('bad', Array.from(new Set(r.why)).slice(0, 3).map(c => MSG[c](r.scn))) + '</div></div></div>').join('') + '</div>';
+}
 function endGame(){
   const total = G.score * G.level;
   const best = +(lsGet('hg.weather.best') || 0); if(total > best) lsSet('hg.weather.best', String(total));
@@ -1094,6 +1237,8 @@ function endGame(){
     + '<div id="saveNote" style="margin:10px 0;color:var(--ink2);min-height:1.4em">' + esc(uiTxt('loading')) + '</div>'
     + (total > 0 ? '<div class="row" style="margin-bottom:8px"><button class="btn" id="bShare" style="flex:1;border-width:2px;background:#fff">' + ui('share') + '</button></div>' : '')
     + '<div class="row"><button class="btn main" id="bAgain" style="flex:1">' + ui('again2') + '</button></div><div class="links"><button class="btn ghost" id="bH2">⌂ ' + ui('home', {notr: true}) + '</button></div></div>';
+  $('sEnd').innerHTML += reviewHTML();
+  $('sEnd').querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(G.results[+b.dataset.say].phrase.segs.map(s => s.zh).join('')));
   if($('bShare')) $('bShare').onclick = () => doShare(total);
   $('bAgain').onclick = startGame; $('bH2').onclick = () => { renderStart(); go('sStart'); };
   go('sEnd');
@@ -1125,7 +1270,8 @@ function rerender(){ applyPhon();
 /* ---------- 開始 ---------- */
 document.body.classList.add('start');
 renderStart();
-window.__WO = {G, check, say, genScenario, solve, ITEMS};
+document.body.classList.remove('playing');
+window.__WO = {G, check, extras, pointsFor, say, genScenario, solve, ITEMS};
 </script>
 
 <!-- ============ 每天一分鐘遊戲共用零件（來自 game-kit/parts）============ -->
@@ -1199,7 +1345,7 @@ window.__WO = {G, check, say, genScenario, solve, ITEMS};
   function build(){
     if(document.getElementById('hgMute')) return;
     var st=document.createElement('style');
-    st.textContent='#hgMute{position:fixed;left:8px;bottom:22px;z-index:2147483000;width:40px;height:40px;border-radius:50%;border:1px solid rgba(0,0,0,.28);background:rgba(255,255,255,.88);color:#222;font-size:19px;line-height:1;padding:0;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25);touch-action:manipulation;-webkit-tap-highlight-color:transparent}#hgMute:active{transform:scale(.94)}#hgMute.st{position:static;flex:0 0 40px;margin:0 0 0 8px}';
+    st.textContent='#hgMute{position:fixed;right:max(10px,calc(50vw - 300px));top:9px;z-index:40;width:38px;height:38px;border-radius:50%;border:1px solid rgba(0,0,0,.28);background:rgba(255,255,255,.88);color:#222;font-size:19px;line-height:1;padding:0;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25);touch-action:manipulation;-webkit-tap-highlight-color:transparent}#hgMute:active{transform:scale(.94)}#hgMute.st{position:static;flex:0 0 40px;margin:0 0 0 8px}';
     document.head.appendChild(st);
     var b=document.createElement('button'); b.type='button'; b.id='hgMute';
     function paint(){ b.textContent = muted?'🔇':'🔊'; b.setAttribute('aria-pressed', muted?'true':'false');
@@ -1221,8 +1367,8 @@ window.__WO = {G, check, say, genScenario, solve, ITEMS};
     if(document.getElementById('hgCopy'))return;
     var d=document.createElement('div'); d.id='hgCopy';
     d.textContent='© 2026 @cadadiaunosminutos_ben_chino ｜ 保留所有權利 / Todos los derechos reservados';
-    d.style.cssText='position:fixed;left:48px;right:48px;bottom:calc(2px + env(safe-area-inset-bottom,0px));text-align:center;font:10px/1.3 system-ui,-apple-system,"Noto Sans TC",sans-serif;color:rgba(120,120,120,.85);pointer-events:none;user-select:none;z-index:1;';
-    document.body.appendChild(d);
+    d.style.cssText='display:block;padding:14px 12px 10px;text-align:center;font:10px/1.4 system-ui,-apple-system,"Noto Sans TC",sans-serif;color:rgba(106,98,88,.9);user-select:none;position:static;';
+    (document.getElementById('app')||document.body).appendChild(d);   // 放在內容最後面，跟著捲動，不壓到按鈕
   }
   if(document.body)mk(); else document.addEventListener('DOMContentLoaded',mk);
 })();

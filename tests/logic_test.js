@@ -10,7 +10,7 @@ const uiSrc = grabScript('ui');
 const uiDict = uiSrc.slice(uiSrc.indexOf('const UI = '), uiSrc.indexOf('const FMT_LABEL'));
 const ctx = {};
 vm.createContext(ctx);
-const API = vm.runInContext(logic + '\n' + uiDict + '\n;({pyMarked,pyToZy,S2,S2_FROM,S2_TO,ITEMS,BY_SLOT,SLOTS,MSG,OKMSG,FRIEND_NAMES,FORMATS,BASE_TYPES,SWING_TYPES,genScenario,say,check,tips,analyze,allSolutions,solve,numParts,UI,feelKey,PERIOD,AIR})', ctx);
+const API = vm.runInContext(logic + '\n' + uiDict + '\n;({pyMarked,pyToZy,S2,S2_FROM,S2_TO,ITEMS,BY_SLOT,SLOTS,MSG,OKMSG,FRIEND_NAMES,FORMATS,BASE_TYPES,SWING_TYPES,genScenario,say,check,extras,pointsFor,tips,analyze,allSolutions,solve,numParts,UI,feelKey,PERIOD,AIR})', ctx);
 let fails = 0, passes = 0;
 const failKinds = {};
 const ok = (cond, msg) => { if(cond) passes++; else { fails++; const k = msg.replace(/[：:（(].*$/, '').slice(0, 40); failKinds[k] = (failKinds[k] || 0) + 1; if(failKinds[k] <= 3) console.log('✗ ' + msg); } };
@@ -91,6 +91,31 @@ console.log('題目數 ' + total + '，其中「短袖＋長褲＋球鞋」也�
 ok(defaultOk / total < 0.35, '預設穿法太常對（' + (100 * defaultOk / total).toFixed(1) + '%），題目沒有鑑別度');
 Object.keys(types).forEach(l => types[l].forEach(t => ok(seen[l + ':' + t], '第 ' + l + ' 關沒出現過題型 ' + t)));
 
+/* 4b. 聽得到線索、不能一套穿到底（2026-12-25）*/
+const outs = [];
+{
+  const by = API.BY_SLOT, acc = [[]];
+  by.acc.forEach(a => acc.slice().forEach(x => { if(x.length < 3) acc.push(x.concat(a)); }));
+  for(const top of by.top) for(const outer of [null, ...by.outer]) for(const bottom of ['shorts', 'pants']) for(const shoes of by.shoes) for(const a of acc) outs.push({top, outer, bottom, shoes, acc: a});
+}
+for(let level = 1; level <= 3; level++){
+  const heard = new Map(), sample = [];
+  for(let i = 0; i < 4000; i++){
+    const scn = API.genScenario(level, API.FORMATS[i % 4], null), zh = API.say(scn).segs.map(x => x.zh).join('');
+    if(API.analyze(scn).sun) ok(/晴|太陽|防曬/.test(zh), 'L' + level + ' 要防曬卻聽不到線索：' + zh);
+    const k = scn.fmt + zh; if(!heard.has(k)) heard.set(k, []); const l = heard.get(k), id = JSON.stringify(scn.periods.map(p => [p.t, p.sky, p.air]));
+    if(!l.some(x => x.id === id)) l.push({id, scn});
+    if(i < 480) sample.push(scn);
+  }
+  heard.forEach((l, k) => { if(l.length > 1){   // 聽起來一樣的題目，正確答案也要一樣：某一題對的穿法，另一題也要對
+    const good = API.solve(l[0].scn); ok(l.every(x => API.check(good, x.scn).length === 0), 'L' + level + ' 聽起來一樣但答案不同：' + k + ' ' + l.map(x => x.id).join('／')); } });
+  let best = 0, pass = 0, bo = null;
+  outs.forEach(o => { let f = 0, c = 0; for(const x of sample) if(!API.check(o, x).length){ c++; if(!API.extras(o, x).length) f++; } if(f > best){ best = f; bo = o; } if(c > pass) pass = c; });
+  console.log('L' + level + ' 每題都穿同一套：最多滿分 ' + (100 * best / sample.length).toFixed(0) + '%、最多算對 ' + (100 * pass / sample.length).toFixed(0) + '%　' + JSON.stringify(bo));
+  ok(best / sample.length < .45, 'L' + level + ' 一套穿到底太容易滿分');
+  ok(pass / sample.length < .75, 'L' + level + ' 一套穿到底太容易過關 ' + (100 * pass / sample.length).toFixed(0) + '%');
+}
+
 /* 5. 規則手動驗證（確定的答案）*/
 const S = (t, sky, extra) => Object.assign({level: 1, day: 'today', fmt: 'news', type: 'x', periods: [{when: null, t, sky, prob: sky === 'rainy' ? 80 : 10, air: false}]}, extra || {});
 const O = (top, outer, bottom, shoes, acc) => ({top, outer, bottom, shoes, acc: acc || []});
@@ -115,6 +140,14 @@ ok(has(API.check(O(null, null, 'pants', 'sneakers', []), S(18, 'cloudy')), 'inco
 const swing = {level: 3, day: 'today', fmt: 'news', type: 'coldToHot', periods: [{when: 'morning', t: 12, sky: 'sunny', prob: 10, air: false}, {when: 'afternoon', t: 29, sky: 'sunny', prob: 10, air: false}]};
 ok(check_ok(O('tee', 'jacket', 'pants', 'sneakers', ['hat']), swing), '早 12 度午 29 度：短袖＋外套＋長褲＋帽子應該對');
 ok(has(API.check(O('tee', null, 'pants', 'sneakers', ['hat']), swing), 'cold'), '早上冷、沒外套要說冷');
+ok(API.extras(O('tee', null, 'pants', 'sneakers', ['umbrella']), S(24, 'cloudy')).includes('extraRain'), '沒下雨帶傘：多帶');
+ok(API.extras(O('tee', null, 'pants', 'sneakers', ['mask']), S(24, 'cloudy')).includes('extraMask'), '空氣好戴口罩：多帶');
+ok(API.extras(O('tee', 'jacket', 'pants', 'sneakers', []), S(25, 'cloudy')).includes('extraJacket'), '25 度帶外套：多帶');
+ok(API.extras(O('tee', null, 'pants', 'sneakers', ['sunscreen']), S(24, 'overcast')).includes('extraSun'), '陰天擦防曬：多帶');
+ok(API.extras(O('tee', null, 'pants', 'boots', []), S(24, 'cloudy')).includes('extraBoots'), '沒下雨穿雨鞋：多帶');
+ok(API.extras(O('long', null, 'pants', 'boots', ['umbrella']), S(19, 'rainy')).length === 0, '下雨帶傘穿雨鞋：不算多帶');
+eq(API.pointsFor(0, false, 0), 10, '一次答對 10 分'); eq(API.pointsFor(0, true, 1), 5, '看字＋多帶一樣 5 分'); eq(API.pointsFor(1, true, 3), 1, '最低 1 分');
+eq(API.MSG.needRain({periods: [{when: 'morning', t: 12, sky: 'sunny'}, {when: 'afternoon', t: 17, sky: 'rainy'}]}).segs.map(x => x.zh).join(''), '下午會下雨，要帶雨傘或穿雨衣。', '第三關說明帶時段');
 function check_ok(o, s){ const P = API.check(o, s); if(P.length) console.log('    （問題：' + P.join(',') + '）'); return P.length === 0; }
 
 /* 6. 用到的字：列出所有不同的字，方便檢查簡體對照表有沒有漏 */
